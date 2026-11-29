@@ -360,21 +360,20 @@ Object.assign(o,{name:val('m_n'),father:val('m_f'),dob:val('m_d'),blood:val('m_b
 if(!window._et)db.teachers.push(o);window._et=null;save();mreg()}
 function sig(){const ms=sel.from,me=sel.to,days=rangeDays(ms,me),n=days.length;if(!n||n>31){$('#pg').innerHTML=rng('sig')+'<p class="warn">1–31 ദിവസത്തെ തീയതി പരിധി തിരഞ്ഞെടുക്കുക.</p>';return}
 const sun=d=>new Date(d+'T00:00').getDay()==0;
-const cell=(t,d,s)=>{if(sun(d))return'<td class="msig-sun"></td>';
+const cell=(t,d,s)=>{if(sun(d))return'<td class="msig-sun" style="background:#ddd!important"></td>';
 const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});
 if(!done)return'<td class="msig-td"></td>';
 const nm=esc(t.name||'');
-return`<td class="msig-td"><div class="msig-rot-box">${t.sig?`<img src="${t.sig}" alt="">`:`<span class="msig-nm">${nm}</span>`}</div></td>`};
+return`<td class="msig-td"><div class="msig-rot-wrap">${t.sig?`<img class="msig-img" src="${t.sig}" alt="">`:`<div class="msig-nm">${nm}</div>`}</div></td>`};
 const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);
 const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${esc(t.name)}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
 const tbl=`<style>
-.msig-td{height:46px!important;padding:1px!important;position:relative;overflow:hidden!important;vertical-align:middle!important;text-align:center!important}
+.msig-td{height:48px!important;padding:1px!important;vertical-align:middle!important;text-align:center!important}
 .msig-sun{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.msig-rot-box{position:relative;width:100%;height:44px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.msig-rot-box>img,.msig-rot-box>.msig-nm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center center}
-.msig-rot-box>img{max-width:42px;max-height:22px;width:auto;height:auto;object-fit:contain}
-.msig-rot-box>.msig-nm{display:flex;align-items:center;justify-content:center;width:42px;max-height:24px;font-size:6.8px;font-weight:700;line-height:1.05;text-align:center;white-space:normal;word-break:break-word;overflow-wrap:anywhere;overflow:hidden;color:#000}
-@media print{.msig-td{height:46px!important;overflow:hidden!important}.msig-rot-box{height:44px!important}}
+.msig-rot-wrap{width:100%;height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.msig-img{max-width:44px;max-height:22px;width:auto;height:auto;object-fit:contain;transform:rotate(-90deg)!important;transform-origin:center center!important;display:block}
+.msig-nm{width:44px;max-height:22px;font-size:6.5px!important;font-weight:700!important;line-height:1.05!important;text-align:center!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;overflow:hidden!important;color:#000!important;transform:rotate(-90deg)!important;transform-origin:center center!important;flex-shrink:0}
+@media print{.msig-td{height:48px!important}.msig-rot-wrap{height:46px!important}}
 </style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
 window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് അല്ലെങ്കിൽ പേര് 90° ചെരിഞ്ഞ് കള്ളിയിൽ ഒതുങ്ങി വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 /* ക്രമീകരണം */
