@@ -101,9 +101,9 @@ const waLink=(p,t)=>{const d=String(p||'').replace(/\D/g,'');if(!d)return'';retu
 const waBtn=(p,l,t)=>{const h=waLink(p,t);return h?`<a class="sm" style="text-decoration:none;border:1px solid var(--bd);padding:6px 10px;border-radius:10px;background:#1f7a4c;color:#fff;font-size:13px" target="_blank" rel="noopener" href="${h}">${l}</a>`:'<span class="mu">ഫോൺ ഇല്ല</span>'};
 let sub={st:'apps',te:'mreg'};
 function admin_(){const T=[['dash','🏠 ഡാഷ്ബോർഡ്'],['st','👦 വിദ്യാർത്ഥികൾ'],['te','👳 അധ്യാപകർ'],['set','⚙️ ക്രമീകരണം']];
-const S={st:[['apps','അപേക്ഷകൾ ('+db.apps.length+')'],['stu','കുട്ടികൾ'],['reg','അഡ്മിഷൻ രജിസ്റ്റർ'],['attp','അറ്റൻഡൻസ് രജിസ്റ്റർ'],['promo','പ്രൊമോഷൻ'],['tc','📄 TC'],['calls','📞 വിളിക്കേണ്ടവർ'],['clsprint','🖨️ ക്ലാസ് ലിസ്റ്റ്'],['bonafide','📜 പഠന സാക്ഷ്യപത്രം']],te:[['mreg','മുഅല്ലിം രജിസ്റ്റർ'],['sig','സിഗ്നേച്ചർ രജിസ്റ്റർ']]};
+const S={st:[['apps','അപേക്ഷകൾ ('+db.apps.length+')'],['stu','കുട്ടികൾ'],['reg','അഡ്മിഷൻ രജിസ്റ്റർ'],['attp','അറ്റൻഡൻസ് രജിസ്റ്റർ'],['promo','പ്രൊമോഷൻ'],['tc','📄 TC'],['calls','📞 വിളിക്കേണ്ടവർ'],['clsprint','🖨️ ക്ലാസ് ലിസ്റ്റ്'],['bonafide','📜 പഠന സാക്ഷ്യപത്രം']],te:[['mreg','മുഅല്ലിം രജിസ്റ്റർ'],['sig','സിഗ്നേച്ചർ രജിസ്റ്റർ'],['trel','📜 വിടുതൽ / സേവന സർട്ടിഫിക്കറ്റ്']]};
 $('#app').innerHTML='<p><button class="sm" onclick="reload()">🔄 പുതുക്കുക</button> <button class="sm" onclick="logout()">🔒 പുറത്തുകടക്കുക</button></p>'+tabs(T)+(S[tab]?'<div class="tabs">'+S[tab].map(([k,v])=>`<button class="sm ${sub[tab]==k?'on':''}" onclick="sub['${tab}']='${k}';go()">${v}</button>`).join('')+'</div>':'')+'<div id="pg"></div>';
-({dash,apps,stu,reg,attp,promo,tc:tcTab,calls:callsTab,clsprint:clsPrintTab,bonafide:bonafideTab,mreg,sig,set})[S[tab]?sub[tab]:tab]()}
+({dash,apps,stu,reg,attp,promo,tc:tcTab,calls:callsTab,clsprint:clsPrintTab,bonafide:bonafideTab,mreg,sig,trel:tRelTab,set})[S[tab]?sub[tab]:tab]()}
 function dash(){const t=today,pend=db.classes.map(c=>({c,p:pending(c.id)})).filter(x=>x.p.length);
 const lng=[];db.classes.forEach(c=>{const ks=Object.keys(db.att).filter(k=>k.startsWith(c.id+'|')&&!db.att[k].holiday).map(k=>k.split('|')[1]).sort().slice(-10);if(ks.length<10)return;stuIn(c.id).forEach(s=>{if(s.joined<=ks[0]&&ks.every(d=>db.att[c.id+'|'+d].absent.includes(s.no)))lng.push(s.no+'. '+esc(s.name)+' ('+esc(c.name)+')')})});
 const lngH=lng.length?'<h2>10 പ്രവൃത്തി ദിവസമായി വരാത്തവർ</h2><div class="card">'+lng.map(x=>'<div class="row">'+x+'</div>').join('')+'<p class="mu">വിടുതൽ ചെയ്യേണ്ടതുണ്ടോ എന്ന് നോക്കുക (കുട്ടികൾ ടാബ്).</p></div>':'';
@@ -349,7 +349,7 @@ else{
 const tbl=muStyle+muPages.map((pg,pi)=>`<div class="mu-reg-wrap${pi<muPages.length-1?' pgx':''}"${pi<muPages.length-1?' style="page-break-after:always;break-after:page"':''}>${muMainHead(pi,muPages.length)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${pg.map(rowHtmlAt).join('')}</tbody></table>${muFoot}</div>`).join('');
 window._mr=tbl;
 $('#pg').innerHTML=`<div class="card"><b>${t.id?'തിരുത്തുക':'പുതിയ മുഅല്ലിമിനെ ചേർക്കുക'}</b>${f('m_n','പേരും ഇനീഷ്യലും, പൂർണ്ണ വിലാസം','text',v('name'))}${f('m_f','പിതാവിൻ്റെ പേര്','text',v('father'))}<div class="g">${f('m_d','ജനന തീയതി','date',v('dob'))}${f('m_b','രക്തഗ്രൂപ്പ്','text',v('blood'))}</div>${f('m_k','തിരിച്ചറിയാനുള്ള അടയാളം','text',v('mark'))}<div class="g">${f('m_s','ശമ്പളം','number',v('salary'))}${f('m_m','MSR നമ്പർ','text',v('msr'))}</div>${f('m_j','മദ്രസയിലെ നിയമന തീയതി','date',v('joined'))}<div class="g">${f('m_r','വിദ്യാഭ്യാസ യോഗ്യത: മതപരം','text',v('rel'))}${f('m_t','ഭൗതികം','text',v('mat'))}</div><label>കോഴ്സ് സർട്ടിഫിക്കറ്റ് നമ്പർ (ഉള്ളത് മാത്രം)</label><div class="g">${COURSES.map((c,i)=>f('m_c'+i,c,'text',(t.cr||[])[i]||'')).join('')}</div>${f('m_x','സേവനം നിർത്തിയ തീയതി','date',v('stop'))}${f('m_l','CL അല്ലാത്ത മറ്റ് ലീവ്','text',v('leaves'))}${f('m_w','വിടാനുള്ള കാരണം','text',v('why'))}${f('m_e','റിമാർക്സ്','text',v('rem'))}<label>ഒപ്പ് (വിരൽ കൊണ്ട് വരയ്ക്കുക)</label><canvas id="sgc" width="400" height="140" style="width:100%;border:1px solid var(--bd);border-radius:12px;background:#fff;touch-action:none"></canvas><button class="sm" onclick="clrSig()">ഒപ്പ് മായ്ക്കുക</button><p><button class="pri" onclick="saveM()">സേവ് ചെയ്യുക</button> ${t.id?'<button onclick="window._et=null;mreg()">റദ്ദാക്കുക</button>':''}</p></div>`+
-`<h2>മുഅല്ലിമുകൾ</h2>${db.teachers.map(x=>`<div class="row"><span>${esc(x.name)}<br><span class="mu">സർവീസ്: ${svc(x)||'-'}</span></span><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">തിരുത്തുക</button></div>`).join('')}`+
+`<h2>മുഅല്ലിമുകൾ</h2>${db.teachers.map(x=>`<div class="row" style="${x.stop?'opacity:.75':''}"><span>${esc(x.name)}${x.stop?` <span class="warn" style="font-size:12px">(വിടുതൽ: ${D(x.stop)})</span>`:''}<br><span class="mu">നിയമനം: ${D(x.joined)||'-'} · സർവീസ്: ${svc(x)||'-'}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">✏️ തിരുത്തുക</button>${x.stop?`<button class="sm pri" onclick="tCertView('${x.id}')">📄 സർട്ടിഫിക്കറ്റ്</button><button class="sm" onclick="rejoinTeacher('${x.id}')">↩ തിരികെ</button>`:`<button class="sm" onclick="tRelForm('${x.id}')">വിടുതൽ</button>`}</span></div>`).join('')}`+
 `${btns('_mr','muallim-register')}<div class="scroll card">${tbl}</div>`;initSig(t.sig)}
 function saveM(){if(!val('m_n'))return alert('പേര് നൽകുക');const o=window._et?db.teachers.find(x=>x.id==window._et):{id:'t'+Date.now()};
 Object.assign(o,{name:val('m_n'),father:val('m_f'),dob:val('m_d'),blood:val('m_b'),mark:val('m_k'),salary:val('m_s'),msr:val('m_m'),joined:val('m_j'),rel:val('m_r'),mat:val('m_t'),cr:COURSES.map((_,i)=>val('m_c'+i)),stop:val('m_x'),leaves:val('m_l'),why:val('m_w'),rem:val('m_e'),sig:sigData});
@@ -357,7 +357,7 @@ if(!window._et)db.teachers.push(o);window._et=null;save();mreg()}
 function sig(){const ms=sel.from,me=sel.to,days=rangeDays(ms,me),n=days.length,m=ms.slice(0,7);if(!n||n>31){$('#pg').innerHTML=rng('sig')+'<p class="warn">1–31 ദിവസത്തെ തീയതി പരിധി തിരഞ്ഞെടുക്കുക.</p>';return}
 const sun=d=>new Date(d+'T00:00').getDay()==0;
 const cell=(t,d,s)=>{if(sun(d))return'<td style="background:#ddd"></td>';const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});return`<td style="font-size:8px">${done?(t.sig?'<img src="'+t.sig+'" style="height:18px;max-width:100%">':'<i>'+(t.name||'').slice(0,4)+'</i>'):''}</td>`};
-const rows=db.teachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${t.name}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
+const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${t.name}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
 const tbl=`${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തീശ്: ...........</p>`;
 window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് വരും (ഇപ്പോൾ പേരിൻ്റെ ചുരുക്കം).</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 /* ക്രമീകരണം */
@@ -511,7 +511,123 @@ function bonafideTab(){const A=db.students.filter(x=>!x.left).sort((a,b)=>a.no-b
 const s=A.find(x=>x.no==sel.bon)||A[0];sel.bon=s.no;const sg=sigOf(db.sadar),sn=(db.teachers.find(t=>t.id==db.sadar)||{}).name||'സദർ മുഅല്ലിം';
 window._bn=`<style>@page{size:A4 portrait;margin:8mm}.bnx{color:#000;background:#fff;font-size:14px;line-height:1.8;border:2px solid #222;padding:14px}</style><div class="bnx">${bh('ISLAMIC EDUCATIONAL BOARD','STUDY CERTIFICATE','സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ്')}<p style="text-align:center;font-weight:700">${esc(db.madrasa||'മദ്രസ')}${db.mno?' · രജി. നമ്പർ: '+esc(db.mno):''}</p><p style="text-align:center;font-weight:700;text-decoration:underline">പഠന സാക്ഷ്യപത്രം</p><div style="display:flex;justify-content:space-between"><span>പ്രവേശന നമ്പർ: <b>${s.no}</b></span><span>തീയതി: <b>${D(today)}</b></span></div><p style="text-align:justify"><b>${esc(s.name)}</b> (വീട്ടുപേര്: <b>${esc(s.house||'-')}</b>, രക്ഷിതാവ്: <b>${esc(s.guardian||s.parent||'-')}</b>, ജനന തീയതി: <b>${D(s.dob)||'-'}</b>) എന്ന കുട്ടി <b>${D(s.joined)}</b> മുതൽ ഈ മദ്രസയിൽ ചേർന്ന് നിലവിൽ <b>${esc(cls(s.classId).name)}</b> ക്ലാസിൽ പഠിച്ചുവരുന്നതായി ഇതിനാൽ സാക്ഷ്യപ്പെടുത്തുന്നു.</p><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px"><span>മദ്രസ സീൽ</span><span style="text-align:right">${sg?`<img src="${sg}" style="height:44px;display:block;margin-left:auto">`:'<br><br>'}<b>${esc(sn)}</b><br>സദർ മുഅല്ലിം</span></div></div>`;
 $('#pg').innerHTML=`<div class="card"><b>പഠിക്കുന്നു എന്ന സർട്ടിഫിക്കറ്റ്</b><label>കുട്ടി<select onchange="sel.bon=+this.value;bonafideTab()">${A.map(x=>`<option value="${x.no}" ${x.no==s.no?'selected':''}>${x.no}. ${esc(x.name)} (${esc(cls(x.classId).name)})</option>`).join('')}</select></label>${btnsP('_bn','study-certificate-'+s.no)}<div class="scroll card" style="background:#fff">${window._bn}</div></div>`}
-
+function svcDetailed(t){
+  if(!t||!t.joined)return'';
+  const a=new Date(t.joined+'T00:00'),b=t.stop?new Date(t.stop+'T00:00'):new Date();
+  if(Number.isNaN(a.getTime())||Number.isNaN(b.getTime())||b<a)return'0 ദിവസം';
+  let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
+  if(d<0){const prevMonthDays=new Date(b.getFullYear(),b.getMonth(),0).getDate();d+=prevMonthDays;m--;}
+  if(m<0){m+=12;y--;}
+  const parts=[];
+  if(y>0)parts.push(y+' വർഷം');
+  if(m>0)parts.push(m+' മാസം');
+  if(d>0||!parts.length)parts.push(d+' ദിവസം');
+  return parts.join(' ');
+}
+function tRelTab(){
+  if(!db.teachers.length){$('#pg').innerHTML='<p class="mu">അധ്യാപകരെ ചേർത്തിട്ടില്ല.</p>';return}
+  const tid=db.teachers.find(x=>x.id==sel.relTid)?sel.relTid:db.teachers[0].id;
+  sel.relTid=tid;
+  const relList=db.teachers.filter(x=>x.stop);
+  $('#pg').innerHTML=`<div class="card"><b>മുഅല്ലിം വിടുതൽ & സേവന സാക്ഷ്യപത്രം (Service Declaration)</b>
+    <p class="mu">വിടുതൽ നൽകിയ അധ്യാപകരുടെ സേവന കാലയളവ് രേഖപ്പെടുത്തിയ ഡിക്ലറേഷൻ PDF തയ്യാറാക്കാം.</p>
+    <label>അധ്യാപകനെ തിരഞ്ഞെടുക്കുക<select id="trel_sel" onchange="sel.relTid=this.value">${db.teachers.map(x=>`<option value="${x.id}" ${x.id==tid?'selected':''}>${esc(x.name)}${x.stop?' (വിടുതൽ: '+D(x.stop)+')':' (നിലവിൽ സേവനത്തിൽ)'}</option>`).join('')}</select></label>
+    <p><button class="pri" onclick="tRelForm(val('trel_sel'))">വിടുതൽ / സർട്ടിഫിക്കറ്റ് ഫോം തുറക്കുക</button></p>
+  </div>`+
+  (relList.length?`<h3>വിടുതൽ നൽകിയ അധ്യാപകർ (${relList.length})</h3><div class="card">${relList.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><br><span class="mu">${D(x.joined)||'-'} മുതൽ ${D(x.stop)} വരെ (${svcDetailed(x)})</span></span><span style="display:flex;gap:6px"><button class="sm pri" onclick="tCertView('${x.id}')">📄 സർട്ടിഫിക്കറ്റ് PDF</button><button class="sm" onclick="tRelForm('${x.id}')">തിരുത്തുക</button></span></div>`).join('')}</div>`:'');
+}
+function tRelForm(id){
+  const t=db.teachers.find(x=>x.id==id);if(!t)return;
+  const tl=db.teachers.filter(x=>x.sig);
+  const w=t.certSigner||(tl.find(x=>x.id==db.sadar)?db.sadar:(tl.length?tl[0].id:'draw'));
+  $('#pg').innerHTML=`<p><button class="sm" onclick="go()">‹ തിരികെ</button></p>
+  <div class="card"><b>മുഅല്ലിം വിടുതൽ രേഖപ്പെടുത്തൽ – ${esc(t.name)}</b>
+    <p class="mu">നിയമന തീയതി: <b>${D(t.joined)||'നൽകിയിട്ടില്ല'}</b>${t.msr?' · MSR നമ്പർ: <b>'+esc(t.msr)+'</b>':''}</p>
+    <div class="g">
+      ${f('tr_join','നിയമന തീയതി','date',t.joined||'')}
+      ${f('tr_stop','സേവനം നിർത്തിയ തീയതി (വിടുതൽ തീയതി)','date',t.stop||today)}
+    </div>
+    ${f('tr_role','തസ്തിക / സേവന വിവരം','text',t.certRole||'മുഅല്ലിം')}
+    ${f('tr_why','വിടാനുള്ള കാരണം','text',t.why||'')}
+    ${f('tr_cond','സ്വഭാവവും സേവന മികവും','text',t.certCond||'തൃപ്തികരവും മാതൃകാപരവുമായിരുന്നു')}
+    <label>ഒപ്പിടുന്നയാൾ (സദർ മുഅല്ലിം / സെക്രട്ടറി)<select id="tr_who" onchange="$('#tr_sw').style.display=this.value=='draw'?'block':'none'">${tl.map(x=>`<option value="${x.id}" ${x.id==w?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="draw" ${w=='draw'?'selected':''}>മറ്റൊരാൾ – ഇപ്പോൾ ഒപ്പിടുക</option></select></label>
+    <div id="tr_sw" style="display:${w=='draw'?'block':'none'}"><canvas id="sg_tr" style="${CV}"></canvas><p><button class="sm" onclick="sigClr('sg_tr')">മായ്ക്കുക</button></p></div>
+    <p><button class="pri" onclick="saveTeacherRel('${t.id}')">വിടുതൽ സേവ് ചെയ്ത് ഡിക്ലറേഷൻ PDF തയ്യാറാക്കുക</button></p>
+  </div>`;
+  setTimeout(()=>sigPad('sg_tr',t.certSig||''),0);
+}
+function saveTeacherRel(id){
+  const t=db.teachers.find(x=>x.id==id);if(!t)return;
+  const stp=val('tr_stop'),jn=val('tr_join');
+  if(!stp)return alert('സേവനം നിർത്തിയ തീയതി നൽകുക');
+  if(jn&&stp<jn)return alert('വിടുതൽ തീയതി നിയമന തീയതിക്ക് മുമ്പാകാൻ പാടില്ല');
+  t.joined=jn;
+  t.stop=stp;
+  t.why=val('tr_why');
+  t.certRole=val('tr_role')||'മുഅല്ലിം';
+  t.certCond=val('tr_cond')||'തൃപ്തികരവും മാതൃകാപരവുമായിരുന്നു';
+  t.certSigner=$('#tr_who').value;
+  t.certSig=t.certSigner=='draw'?sigGet('sg_tr'):'';
+  save();
+  tCertView(id);
+}
+function rejoinTeacher(id){
+  const t=db.teachers.find(x=>x.id==id);if(!t)return;
+  if(!confirm(t.name+' എന്ന അധ്യാപകനെ വീണ്ടും സേവനത്തിൽ തിരികെ ചേർക്കട്ടെ?'))return;
+  delete t.stop;
+  save();
+  mreg();
+}
+function tCertHtml(t){
+  const sg=t.certSig||sigOf(t.certSigner||db.sadar);
+  const signerObj=t.certSig?null:db.teachers.find(x=>x.id==(t.certSigner||db.sadar));
+  const sn=signerObj?signerObj.name:'സദർ മുഅല്ലിം';
+  const dur=svcDetailed(t);
+  const fromDt=D(t.joined)||'................';
+  const toDt=D(t.stop)||D(today);
+  const madName=esc(db.madrasa||'........................................');
+  const madNo=db.mno?` (രജി. നമ്പർ: <b>${esc(db.mno)}</b>)`:'';
+  return`<style>@page{size:A4 portrait;margin:10mm}.tcrt{color:#000;background:#fff;font-family:'Noto Sans Malayalam',Arial,sans-serif;font-size:13.5px;line-height:1.85;border:2px solid #1b3b2b;padding:22px 24px;box-sizing:border-box}.tcrt-hdr{text-align:center;border-bottom:1.5px solid #222;padding-bottom:10px;margin-bottom:14px}.tcrt-ttl{text-align:center;font-size:16px;font-weight:700;text-decoration:underline;margin:14px 0 16px}.tcrt-tbl{width:100%;border-collapse:collapse;margin:14px 0;font-size:12.5px}.tcrt-tbl td{border:1px solid #444;padding:6px 10px;text-align:left}.tcrt-tbl td:first-child{width:38%;font-weight:600;background:#f4f7f5}</style>
+  <div class="tcrt">
+    <div class="tcrt-hdr">
+      <b style="font-size:17px">ISLAMIC EDUCATIONAL BOARD OF INDIA</b><br>
+      <b>സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ്</b><br>
+      <span style="font-size:15px;font-weight:700">${madName}</span>${madNo}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:8px">
+      <span>റഫറൻസ് നമ്പർ: <b>${esc(t.msr||String(t.id).slice(-5))}</b></span>
+      <span>തീയതി: <b>${D(today)}</b></span>
+    </div>
+    <div class="tcrt-ttl">സേവന സാക്ഷ്യപത്രം / SERVICE DECLARATION</div>
+    <p style="text-align:justify;text-indent:28px;margin:10px 0">
+      <b>${esc(t.name)}</b>${t.father?` (പിതാവ്: <b>${esc(t.father)}</b>)`:''}${t.msr?`, MSR നമ്പർ: <b>${esc(t.msr)}</b>`:''} എന്നവർ <b>${madName}</b>${madNo} മദ്റസയിൽ <b>${esc(t.certRole||'മുഅല്ലിം')}</b> തസ്തികയിൽ <b>${fromDt}</b> മുതൽ <b>${toDt}</b> വരെ ആകെ <b>${esc(dur)}</b> കാലയളവ് ആത്മാർത്ഥമായി സേവനം അനുഷ്ഠിച്ചിരുന്നുവെന്ന് ഇതിനാൽ സാക്ഷ്യപ്പെടുത്തുന്നു.
+    </p>
+    <table class="tcrt-tbl">
+      <tr><td>അധ്യാപകൻ്റെ പേരും വിലാസവും</td><td><b>${esc(t.name)}</b></td></tr>
+      ${t.father?`<tr><td>പിതാവിൻ്റെ പേര്</td><td>${esc(t.father)}</td></tr>`:''}
+      ${t.msr?`<tr><td>MSR നമ്പർ</td><td><b>${esc(t.msr)}</b></td></tr>`:''}
+      <tr><td>മദ്റസയുടെ പേരും നമ്പറും</td><td><b>${madName}</b>${db.mno?' · '+esc(db.mno):''}</td></tr>
+      <tr><td>സേവനം തുടങ്ങിയ തീയതി</td><td><b>${fromDt}</b></td></tr>
+      <tr><td>സേവനം അവസാനിപ്പിച്ച തീയതി</td><td><b>${toDt}</b></td></tr>
+      <tr><td>ആകെ സേവന കാലയളവ്</td><td><b>${esc(dur)}</b></td></tr>
+      ${t.why?`<tr><td>വിടുതൽ കാരണം</td><td>${esc(t.why)}</td></tr>`:''}
+      <tr><td>സേവന മികവും സ്വഭാവവും</td><td>${esc(t.certCond||'തൃപ്തികരവും മാതൃകാപരവുമായിരുന്നു')}</td></tr>
+    </table>
+    <p style="text-align:justify;margin:12px 0">
+      പ്രസ്തുത കാലയളവിൽ ഇദ്ദേഹത്തിൻ്റെ പ്രവർത്തനങ്ങളും സ്വഭാവവും ${esc(t.certCond||'തൃപ്തികരവും മാതൃകാപരവുമായിരുന്നു')}. മേൽ പറഞ്ഞ തീയതി മുതൽ ഇദ്ദേഹത്തിന് ഈ മദ്റസയിൽ നിന്നും വിടുതൽ നൽകിയിരിക്കുന്നു.
+    </p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:46px">
+      <div style="text-align:center"><div style="height:44px"></div><b>മദ്റസ സീൽ</b></div>
+      <div style="text-align:center">${sg?`<img src="${sg}" style="height:44px;max-width:170px;display:block;margin:0 auto 4px">`:'<div style="height:44px"></div>'}<b>${esc(sn)}</b><br><span style="font-size:12px">സദർ മുഅല്ലിം / സെക്രട്ടറി</span></div>
+    </div>
+  </div>`;
+}
+function tCertView(id){
+  const t=db.teachers.find(x=>x.id==id);if(!t)return;
+  window._tcert=tCertHtml(t);
+  const safeName='service-declaration-'+(t.name||'teacher').replace(/[^a-zA-Z0-9\u0D00-\u0D7F]+/g,'-');
+  $('#pg').innerHTML=`<p><button class="sm" onclick="tRelForm('${t.id}')">‹ തിരുത്താൻ</button> <button class="sm" onclick="go()">തിരികെ</button></p>${btnsP('_tcert',safeName)}<div class="scroll card" style="background:#fff;color:#000">${window._tcert}</div>`;
+}
 const trimCard=()=>`<div class="card"><b>പഴയ ഹാജർ ഒതുക്കൽ</b><p class="mu">നിലവിൽ ${Object.keys(db.att||{}).length} ഹാജർ രേഖകൾ. തിരഞ്ഞെടുത്ത തീയതിക്ക് മുമ്പുള്ളവ Sheet-ൽ നിന്ന് നീക്കും. നീക്കുന്നതിന് മുമ്പ് Drive-ൽ ബാക്കപ്പ് സ്വയം എടുക്കും. ആ തീയതിക്ക് മുമ്പുള്ള മാസങ്ങളുടെ രജിസ്റ്റർ ഇനി ഉണ്ടാക്കാൻ പറ്റില്ല, അതിനാൽ ആവശ്യമായ രജിസ്റ്ററുകൾ PDF ആയി സൂക്ഷിച്ച ശേഷം മാത്രം ചെയ്യുക.</p>${f('trim_dt','ഈ തീയതിക്ക് മുമ്പുള്ള ഹാജർ നീക്കുക','date','')}<p><button class="sm" onclick="trimOldAtt()">🧹 ഒതുക്കുക</button></p></div>`;
 async function trimOldAtt(){const cut=val('trim_dt');if(!/^\d{4}-\d{2}-\d{2}$/.test(cut))return alert('തീയതി തിരഞ്ഞെടുക്കുക');
 if(db.ys&&cut>db.ys)return alert('ഈ അധ്യയന വർഷത്തെ ('+D(db.ys)+' മുതലുള്ള) ഹാജർ നീക്കാനാവില്ല. വർഷാരംഭത്തിന് മുമ്പുള്ള തീയതി മാത്രം നൽകുക');
