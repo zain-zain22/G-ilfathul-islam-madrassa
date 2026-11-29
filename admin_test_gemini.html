@@ -263,6 +263,7 @@ window._att=tbl;$('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<sel
 const COURSES=['ഫൈനൽ','സെക്കൻഡറി','പ്രിലിമിനറി','ഹിസ്ബ്','ട്രെയിനിങ്','ITTC','ഹത്തുനസ്ഹ്','സമഗ്ര ട്രെയിനിങ്','ഇൻ സർവീസ്','പ്രത്യേക ബഹുമതി'];
 function svc(t){if(!t.joined)return'';const a=new Date(t.joined),b=t.stop?new Date(t.stop):new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;m=Math.max(m,0);return Math.floor(m/12)+' വർഷം '+(m%12)+' മാസം'}
 function mreg(){const t=window._et?db.teachers.find(x=>x.id==window._et):{},v=k=>t[k]||'';
+const muList=[...db.teachers].sort((a,b)=>(a.joined||'9999-12-31').localeCompare(b.joined||'9999-12-31'));
 const rotH=txt=>`<th rowspan="2" class="mu-th-rot"><div class="mu-rot-box"><span class="mu-rot">${txt}</span></div></th>`;
 const rotSubH=txt=>`<th class="mu-sub-rot"><div class="mu-rot-box mu-rot-sub"><span class="mu-rot mu-rot-c">${txt}</span></div></th>`;
 const rotD=(txt,extra='')=>`<td class="mu-td-rot${extra?' '+extra:''}"><div class="mu-rot-dbox"><span class="mu-rot-d">${txt||''}</span></div></td>`;
@@ -299,10 +300,13 @@ const headRow2=
   rotSubH('ഭൗതികം')+
   COURSES.map(c=>rotSubH(c)).join('');
 const rowHtmlAt=i=>{
-  const x=db.teachers[i],msrSvc=[x.msr||'',svc(x)||''].filter(Boolean).join('<br>');
+  const x=muList[i],msrSvc=[x.msr||'',svc(x)||''].filter(Boolean).join('<br>');
+  const left=!!x.stop;
+  const remTxt=left?(['സേവനം<br>നിർത്തി',esc(x.rem||'')].filter(Boolean).join('<br>')):esc(x.rem||'');
+  const slNo=left?`<span class="mu-stop-oval">${i+1}</span>`:`${i+1}`;
   return`<tr class="mu-row">`+
-    `${rotD(i+1)}`+
-    `<td class="mu-td-name">${esc(x.name||'')}</td>`+
+    `<td class="mu-td-rot"><div class="mu-rot-dbox"><span class="mu-rot-d">${slNo}</span></div></td>`+
+    `<td class="mu-td-name"${left?' style="background:#dcdcdc!important"':''}>${esc(x.name||'')}</td>`+
     `${rotD(esc(x.father||''))}`+
     `${rotD(D(x.dob))}`+
     `${rotD(esc(x.mark||''))}`+
@@ -316,21 +320,21 @@ const rowHtmlAt=i=>{
     `${rotD(D(x.stop))}`+
     `${rotD(esc(x.leaves||''))}`+
     `${rotD(esc(x.why||''))}`+
-    `${rotD(esc(x.rem||''))}`+
+    `${rotD(remTxt)}`+
   `</tr>`;
 };
 const muStyle=`<style>`+
-".mu-reg-wrap{width:1056px;margin:0 auto;background:#fff;color:#000;font-family:'Noto Sans Malayalam',Arial,sans-serif;box-sizing:border-box}"+".mu-head{margin-bottom:4px}"+".mu-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;color:#000;background:#fff}"+".mu-tbl th,.mu-tbl td{border:1px solid #111!important;padding:0;text-align:center;vertical-align:middle;box-sizing:border-box;overflow:visible}"+".mu-tbl th.mu-grp-th{height:24px;padding:2px;font-size:11px;font-weight:700;background:#e9edeb!important;line-height:1.25}"+".mu-tbl th.mu-th-rot{height:116px;background:#eef1f0!important;position:relative}"+".mu-tbl th.mu-sub-rot{height:136px;background:#f4f6f5!important;position:relative}"+".mu-rot-box{position:absolute;left:50%;top:50%;width:110px;height:26px;margin-left:-55px;margin-top:-13px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center}"+".mu-rot-sub{width:130px;height:22px;margin-left:-65px;margin-top:-11px}"+".mu-rot{display:block;white-space:nowrap;font-size:10px;font-weight:700;line-height:1.15;color:#000;letter-spacing:0!important;font-feature-settings:'liga' 1,'kern' 1}"+".mu-rot-c{font-size:9.5px}"+".mu-tbl tr.mu-row{height:88px}"+".mu-tbl td.mu-td-rot{height:88px;position:relative}"+".mu-rot-dbox{position:absolute;left:50%;top:50%;width:84px;height:34px;margin-left:-42px;margin-top:-17px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}"+".mu-rot-d{display:block;white-space:normal;word-break:break-word;font-size:9.2px;font-weight:600;line-height:1.15;color:#000;letter-spacing:0!important}"+".mu-tbl td.mu-td-name{text-align:left;padding:3px 4px;font-size:10.2px;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:break-word}"+".mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}"+".mu-foot{font-size:13px;margin-top:8px}"+"@media print{@page{size:A4 landscape;margin:6mm}.mu-reg-wrap{width:100%!important}.mu-tbl{width:100%!important;table-layout:fixed!important}.mu-tbl thead{display:table-header-group!important}.mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}}"+`</style>`;
+".mu-reg-wrap{width:1056px;margin:0 auto;background:#fff;color:#000;font-family:'Noto Sans Malayalam',Arial,sans-serif;box-sizing:border-box}"+".mu-head{margin-bottom:4px}"+".mu-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;color:#000;background:#fff}"+".mu-tbl th,.mu-tbl td{border:1px solid #111!important;padding:0;text-align:center;vertical-align:middle;box-sizing:border-box;overflow:visible}"+".mu-tbl th.mu-grp-th{height:24px;padding:2px;font-size:11px;font-weight:700;background:#e9edeb!important;line-height:1.25}"+".mu-tbl th.mu-th-rot{height:116px;background:#eef1f0!important;position:relative}"+".mu-tbl th.mu-sub-rot{height:136px;background:#f4f6f5!important;position:relative}"+".mu-rot-box{position:absolute;left:50%;top:50%;width:110px;height:26px;margin-left:-55px;margin-top:-13px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center}"+".mu-rot-sub{width:130px;height:22px;margin-left:-65px;margin-top:-11px}"+".mu-rot{display:block;white-space:nowrap;font-size:10px;font-weight:700;line-height:1.15;color:#000;letter-spacing:0!important;font-feature-settings:'liga' 1,'kern' 1}"+".mu-rot-c{font-size:9.5px}"+".mu-tbl tr.mu-row{height:88px}"+".mu-tbl td.mu-td-rot{height:88px;position:relative}"+".mu-rot-dbox{position:absolute;left:50%;top:50%;width:84px;height:34px;margin-left:-42px;margin-top:-17px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}"+".mu-rot-d{display:block;white-space:normal;word-break:break-word;font-size:9.2px;font-weight:600;line-height:1.15;color:#000;letter-spacing:0!important}"+".mu-stop-oval{display:inline-block;border:1.2px solid #000!important;border-radius:999px;padding:1px 5px;font-weight:700;line-height:1.15}"+".mu-tbl td.mu-td-name{text-align:left;padding:3px 4px;font-size:10.2px;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+".mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}"+".mu-foot{font-size:13px;margin-top:8px}"+"@media print{@page{size:A4 landscape;margin:6mm}.mu-reg-wrap{width:100%!important}.mu-tbl{width:100%!important;table-layout:fixed!important}.mu-tbl thead{display:table-header-group!important}.mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}}"+`</style>`;
 const muThead=`<thead><tr>${headRow1}</tr><tr>${headRow2}</tr></thead>`;
 const muFoot=`<p class="mu-foot">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
 const muMainHead=(pi,tot)=>`<div class="mu-head">${bh('SAMASTHA KERALA SUNNI VIDYABHYASA BOARD','MU-ALLIM ADMISSION REGISTER')}<p style="text-align:center;margin:2px 0 4px;font-size:11px">${db.madrasa?'മദ്രസ: '+esc(db.madrasa):''}${db.mno?' · '+esc(db.mno):''}${tot>1?' · പേജ് '+(pi+1)+'/'+tot:''}</p></div>`;
 
 const muPages=[];
-if(!db.teachers.length){muPages.push([]);}
+if(!muList.length){muPages.push([]);}
 else{
   const probe=document.createElement('div');
   probe.style.cssText='position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;width:1056px';
-  probe.innerHTML=muStyle+`<div class="mu-reg-wrap">${muMainHead(0,2)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${db.teachers.map((_,i)=>rowHtmlAt(i)).join('')}</tbody></table>${muFoot}</div>`;
+  probe.innerHTML=muStyle+`<div class="mu-reg-wrap">${muMainHead(0,2)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${muList.map((_,i)=>rowHtmlAt(i)).join('')}</tbody></table>${muFoot}</div>`;
   document.body.appendChild(probe);
   const headH=probe.querySelector('.mu-head').offsetHeight+6;
   const theadH=probe.querySelector('thead').offsetHeight;
@@ -349,7 +353,7 @@ else{
 const tbl=muStyle+muPages.map((pg,pi)=>`<div class="mu-reg-wrap${pi<muPages.length-1?' pgx':''}"${pi<muPages.length-1?' style="page-break-after:always;break-after:page"':''}>${muMainHead(pi,muPages.length)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${pg.map(rowHtmlAt).join('')}</tbody></table>${muFoot}</div>`).join('');
 window._mr=tbl;
 $('#pg').innerHTML=`<div class="card"><b>${t.id?'തിരുത്തുക':'പുതിയ മുഅല്ലിമിനെ ചേർക്കുക'}</b>${f('m_n','പേരും ഇനീഷ്യലും, പൂർണ്ണ വിലാസം','text',v('name'))}${f('m_f','പിതാവിൻ്റെ പേര്','text',v('father'))}<div class="g">${f('m_d','ജനന തീയതി','date',v('dob'))}${f('m_b','രക്തഗ്രൂപ്പ്','text',v('blood'))}</div>${f('m_k','തിരിച്ചറിയാനുള്ള അടയാളം','text',v('mark'))}<div class="g">${f('m_s','ശമ്പളം','number',v('salary'))}${f('m_m','MSR നമ്പർ','text',v('msr'))}</div>${f('m_j','മദ്രസയിലെ നിയമന തീയതി','date',v('joined'))}<div class="g">${f('m_r','വിദ്യാഭ്യാസ യോഗ്യത: മതപരം','text',v('rel'))}${f('m_t','ഭൗതികം','text',v('mat'))}</div><label>കോഴ്സ് സർട്ടിഫിക്കറ്റ് നമ്പർ (ഉള്ളത് മാത്രം)</label><div class="g">${COURSES.map((c,i)=>f('m_c'+i,c,'text',(t.cr||[])[i]||'')).join('')}</div>${f('m_x','സേവനം നിർത്തിയ തീയതി','date',v('stop'))}${f('m_l','CL അല്ലാത്ത മറ്റ് ലീവ്','text',v('leaves'))}${f('m_w','വിടാനുള്ള കാരണം','text',v('why'))}${f('m_e','റിമാർക്സ്','text',v('rem'))}<label>ഒപ്പ് (വിരൽ കൊണ്ട് വരയ്ക്കുക)</label><canvas id="sgc" width="400" height="140" style="width:100%;border:1px solid var(--bd);border-radius:12px;background:#fff;touch-action:none"></canvas><button class="sm" onclick="clrSig()">ഒപ്പ് മായ്ക്കുക</button><p><button class="pri" onclick="saveM()">സേവ് ചെയ്യുക</button> ${t.id?'<button onclick="window._et=null;mreg()">റദ്ദാക്കുക</button>':''}</p></div>`+
-`<h2>മുഅല്ലിമുകൾ</h2>${db.teachers.map(x=>`<div class="row" style="${x.stop?'opacity:.75':''}"><span>${esc(x.name)}${x.stop?` <span class="warn" style="font-size:12px">(വിടുതൽ: ${D(x.stop)})</span>`:''}<br><span class="mu">നിയമനം: ${D(x.joined)||'-'} · സർവീസ്: ${svc(x)||'-'}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">✏️ തിരുത്തുക</button>${x.stop?`<button class="sm pri" onclick="tCertView('${x.id}')">📄 സർട്ടിഫിക്കറ്റ്</button><button class="sm" onclick="rejoinTeacher('${x.id}')">↩ തിരികെ</button>`:`<button class="sm" onclick="tRelForm('${x.id}')">വിടുതൽ</button>`}</span></div>`).join('')}`+
+`<h2>മുഅല്ലിമുകൾ</h2>${muList.map(x=>`<div class="row" style="${x.stop?'opacity:.75':''}"><span>${esc(x.name)}${x.stop?` <span class="warn" style="font-size:12px">(വിടുതൽ: ${D(x.stop)})</span>`:''}<br><span class="mu">നിയമനം: ${D(x.joined)||'-'} · സർവീസ്: ${svc(x)||'-'}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">✏️ തിരുത്തുക</button>${x.stop?`<button class="sm pri" onclick="tCertView('${x.id}')">📄 സർട്ടിഫിക്കറ്റ്</button><button class="sm" onclick="rejoinTeacher('${x.id}')">↩ തിരികെ</button>`:`<button class="sm" onclick="tRelForm('${x.id}')">വിടുതൽ</button>`}</span></div>`).join('')}`+
 `${btns('_mr','muallim-register')}<div class="scroll card">${tbl}</div>`;initSig(t.sig)}
 function saveM(){if(!val('m_n'))return alert('പേര് നൽകുക');const o=window._et?db.teachers.find(x=>x.id==window._et):{id:'t'+Date.now()};
 Object.assign(o,{name:val('m_n'),father:val('m_f'),dob:val('m_d'),blood:val('m_b'),mark:val('m_k'),salary:val('m_s'),msr:val('m_m'),joined:val('m_j'),rel:val('m_r'),mat:val('m_t'),cr:COURSES.map((_,i)=>val('m_c'+i)),stop:val('m_x'),leaves:val('m_l'),why:val('m_w'),rem:val('m_e'),sig:sigData});
