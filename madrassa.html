@@ -358,12 +358,25 @@ $('#pg').innerHTML=`<div class="card"><b>${t.id?'തിരുത്തുക':'�
 function saveM(){if(!val('m_n'))return alert('പേര് നൽകുക');const o=window._et?db.teachers.find(x=>x.id==window._et):{id:'t'+Date.now()};
 Object.assign(o,{name:val('m_n'),father:val('m_f'),dob:val('m_d'),blood:val('m_b'),mark:val('m_k'),salary:val('m_s'),msr:val('m_m'),joined:val('m_j'),rel:val('m_r'),mat:val('m_t'),cr:COURSES.map((_,i)=>val('m_c'+i)),stop:val('m_x'),leaves:val('m_l'),why:val('m_w'),rem:val('m_e'),sig:sigData});
 if(!window._et)db.teachers.push(o);window._et=null;save();mreg()}
-function sig(){const ms=sel.from,me=sel.to,days=rangeDays(ms,me),n=days.length,m=ms.slice(0,7);if(!n||n>31){$('#pg').innerHTML=rng('sig')+'<p class="warn">1–31 ദിവസത്തെ തീയതി പരിധി തിരഞ്ഞെടുക്കുക.</p>';return}
+function sig(){const ms=sel.from,me=sel.to,days=rangeDays(ms,me),n=days.length;if(!n||n>31){$('#pg').innerHTML=rng('sig')+'<p class="warn">1–31 ദിവസത്തെ തീയതി പരിധി തിരഞ്ഞെടുക്കുക.</p>';return}
 const sun=d=>new Date(d+'T00:00').getDay()==0;
-const cell=(t,d,s)=>{if(sun(d))return'<td style="background:#ddd"></td>';const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});return`<td style="font-size:8px">${done?(t.sig?'<img src="'+t.sig+'" style="height:18px;max-width:100%">':'<i>'+(t.name||'').slice(0,4)+'</i>'):''}</td>`};
-const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${t.name}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
-const tbl=`${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തീശ്: ...........</p>`;
-window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് വരും (ഇപ്പോൾ പേരിൻ്റെ ചുരുക്കം).</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
+const cell=(t,d,s)=>{if(sun(d))return'<td class="msig-sun"></td>';
+const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});
+if(!done)return'<td class="msig-td"></td>';
+const nm=esc(t.name||'');
+return`<td class="msig-td"><div class="msig-rot-box">${t.sig?`<img src="${t.sig}" alt="">`:`<span class="msig-nm">${nm}</span>`}</div></td>`};
+const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);
+const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${esc(t.name)}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
+const tbl=`<style>
+.msig-td{height:46px!important;padding:1px!important;position:relative;overflow:hidden!important;vertical-align:middle!important;text-align:center!important}
+.msig-sun{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.msig-rot-box{position:relative;width:100%;height:44px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.msig-rot-box>img,.msig-rot-box>.msig-nm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center center}
+.msig-rot-box>img{max-width:42px;max-height:22px;width:auto;height:auto;object-fit:contain}
+.msig-rot-box>.msig-nm{display:flex;align-items:center;justify-content:center;width:42px;max-height:24px;font-size:6.8px;font-weight:700;line-height:1.05;text-align:center;white-space:normal;word-break:break-word;overflow-wrap:anywhere;overflow:hidden;color:#000}
+@media print{.msig-td{height:46px!important;overflow:hidden!important}.msig-rot-box{height:44px!important}}
+</style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
+window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് അല്ലെങ്കിൽ പേര് 90° ചെരിഞ്ഞ് കള്ളിയിൽ ഒതുങ്ങി വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 /* ക്രമീകരണം */
 function set(){$('#pg').innerHTML=`<div class="card"><b>മദ്രസ</b>${f('m_name','മദ്രസയുടെ പേര്','text',db.madrasa)}${f('m_no','മദ്രസയുടെ രജിസ്റ്റർ നമ്പർ','text',db.mno||'')}${f('m_next','അടുത്ത പ്രവേശന നമ്പർ','number',db.next)}<p><button onclick="db.madrasa=val('m_name');db.mno=val('m_no');db.next=+val('m_next');save();alert('സേവ് ചെയ്തു')">സേവ്</button></p></div>
 <div class="card"><b>ക്ലാസുകൾ</b>${db.classes.map(c=>`<div class="row"><span>${c.name} · സെക്ഷൻ ${c.sess} · ${db.teachers.find(t=>t.id==c.teacher)?.name||'-'}</span><button class="sm" onclick="delC('${c.id}')">നീക്കുക</button></div>`).join('')}
