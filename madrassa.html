@@ -52,7 +52,7 @@ const stuIn=c=>db.students.filter(s=>s.classId==c&&!s.left).sort((a,b)=>a.no-b.n
 function tabs(list){return`<div class="tabs">`+list.map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';go()">${v}</button>`).join('')+`</div>`}
 function pending(c){const days=Object.keys(db.att).filter(k=>k.startsWith(c+'|')).map(k=>k.split('|')[1]).sort();if(!days.length)return[];
 const out=[];let d=new Date(days[days.length-1]+'T00:00');d.setDate(d.getDate()+1);while(iso(d)<today){if(d.getDay()!=0)out.push(iso(d));d.setDate(d.getDate()+1)}return out}
-function sgn(a){if(!a)return'';if(a.holiday)return a.holiday;const t=db.teachers.find(x=>x.id==a.by)||{};return t.sig?`<img src="${t.sig}" style="height:20px;max-width:100%">`:(t.name||'').slice(0,6)}
+function sgn(a){if(!a)return'';if(a.holiday)return esc(a.holiday);const t=db.teachers.find(x=>x.id==a.by)||{};if(t.sig)return`<span class="att-rot-sig"><img src="${t.sig}" alt=""></span>`;if(t.name)return`<span class="att-rot-sig">${esc(t.name)}</span>`;return''}
 let sigData='';
 function initSig(d){sigData=d||'';const c=$('#sgc');if(!c)return;const x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#111';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
 if(d){const im=new Image();im.onload=()=>x.drawImage(im,0,0,c.width,c.height);im.src=d}
@@ -251,21 +251,106 @@ const op=db.students.filter(s=>clsOn(s,ms)==c&&s.joined<ms&&(!s.left||s.left.dat
 const N=n+7;
 const body=st.map((s,i)=>`<tr><td>${i+1}</td><td>${s.no}</td><td style="text-align:left;white-space:nowrap">${esc(s.name)}</td>${days.map(d=>{const a=rec(d);return`<td style="${sun(d)||a?.holiday?'background:#ddd':''}">${sun(d)||!a||a.holiday||s.joined>d||(s.left&&s.left.date<d)||clsOn(s,d)!=c?'':a.absent.includes(s.no)?'A':'×'}</td>`}).join('')}<td>${pm[i]}</td><td>${pp[i]}</td><td>${pm[i]+pp[i]}</td><td></td></tr>`).join('');
 const tot=days.map(d=>{const a=rec(d);return`<td>${a&&!a.holiday?st.filter(s=>s.joined<=d&&(!s.left||s.left.date>=d)&&clsOn(s,d)==c).length-a.absent.filter(n=>{const x=st.find(y=>y.no==n);return x&&(!x.left||x.left.date>=d)}).length:''}</td>`}).join('');
-const sg=days.map(d=>{const a=rec(d);return`<td style="height:26px;font-size:8px">${sgn(a)}</td>`}).join('');
-const tbl=`<table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:4.5%"><col style="width:14%">${days.map(()=>'<col style="width:'+(60/n).toFixed(2)+'%">').join('')}<col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:6%"></colgroup><thead><tr><td colspan="${N}" style="text-align:center;border:none"><b style="font-size:15px">ISLAMIC EDUCATIONAL BOARD</b><br>സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ്<br><b>STUDENTS' ATTENDANCE REGISTER</b><div style="display:flex;justify-content:space-between;margin-top:6px"><span>മദ്രസ: ${db.madrasa||'.........'}</span><span>നമ്പർ: ${db.mno||'.........'}</span><span>ക്ലാസ്: ${cls(c).name}</span><span>${cls(c).sess=='1'?'സെക്ഷൻ 1':'സെക്ഷൻ 2'}</span><span>മാസം: ${lbl(ms,me)}</span><span>വർഷം: ${y}</span></div></td></tr><tr><th>ക്രമ<br>നമ്പർ</th><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}<th>ഈ മാസം</th><th>മുൻ മാസം</th><th>ആകെ</th><th>റിമാർക്സ്</th></tr></thead><tbody>${body}<tr><td colspan="3">ആകെ ഹാജർ</td>${tot}<td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="font-size:8px">പ്രവൃത്തി ദിവസം</td></tr><tr><td colspan="3">മുഅല്ലിമിൻ്റെ ഒപ്പ്</td>${sg}<td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="font-size:8px">ശരാശരി</td></tr></tbody><tfoot><tr><td colspan="${N}" style="text-align:left;border:none;padding-top:6px"><div style="margin-bottom:4px">മാസാരംഭത്തിൽ കുട്ടികൾ: <b>${op}</b> &nbsp;|&nbsp; പുതുതായി ചേർന്നവർ: <b>${nw}</b> &nbsp;|&nbsp; ഈ മാസം വിട്ടവർ: <b>${lf}</b> &nbsp;|&nbsp; മാസാവസാനത്തിൽ: <b>${op+nw-lf}</b></div><div style="display:none"><table style="width:100%"><tr><td></td><td>ഈ മാസം</td><td>മുൻ മാസം</td><td>ആകെ</td><td style="border:none;width:4px"></td><td>കുട്ടികളുടെ എണ്ണം</td><td></td></tr><tr><td>പ്രവൃത്തി ദിവസം</td><td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="border:none"></td><td>മാസാരംഭത്തിൽ</td><td>${op}</td></tr><tr><td>ആകെ ഹാജർ</td><td>${PM}</td><td>${PP}</td><td>${PT}</td><td style="border:none"></td><td>പുതിയതായി ചേർന്നവർ</td><td>${nw}</td></tr><tr><td>ശരാശരി ഹാജർ</td><td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="border:none"></td><td>ഈ മാസം വിട്ടവർ</td><td>${lf}</td></tr><tr><td colspan="4" style="border:none"></td><td style="border:none"></td><td>മാസാവസാനത്തിൽ</td><td>${op+nw-lf}</td></tr></table></div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:11px"><span>ക്ലാസ് മുഅല്ലിം: ................</span><span>സദർ മുഅല്ലിം: ................</span><span>മുഫത്തീശ്: ................</span></div></td></tr></tfoot></table>`;
+const sg=days.map(d=>{const a=rec(d);return`<td class="att-sig-td">${sgn(a)}</td>`}).join('');
+const tbl=`<style>
+.att-sig-td{height:44px!important;padding:1px!important;overflow:hidden!important;position:relative;vertical-align:middle!important}
+.att-rot-sig{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-90deg);transform-origin:center center;white-space:nowrap;font-size:7.5px;font-weight:600;line-height:1.1;color:#000;max-width:42px}
+.att-rot-sig img{max-height:16px;max-width:40px;width:auto;height:auto;object-fit:contain;display:block}
+@media print{.att-sig-td{height:44px!important;overflow:hidden!important}}
+</style><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:4.5%"><col style="width:14%">${days.map(()=>'<col style="width:'+(60/n).toFixed(2)+'%">').join('')}<col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:6%"></colgroup><thead><tr><td colspan="${N}" style="text-align:center;border:none"><b style="font-size:15px">ISLAMIC EDUCATIONAL BOARD</b><br>സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ്<br><b>STUDENTS' ATTENDANCE REGISTER</b><div style="display:flex;justify-content:space-between;margin-top:6px"><span>മദ്രസ: ${db.madrasa||'.........'}</span><span>നമ്പർ: ${db.mno||'.........'}</span><span>ക്ലാസ്: ${cls(c).name}</span><span>${cls(c).sess=='1'?'സെക്ഷൻ 1':'സെക്ഷൻ 2'}</span><span>മാസം: ${lbl(ms,me)}</span><span>വർഷം: ${y}</span></div></td></tr><tr><th>ക്രമ<br>നമ്പർ</th><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}<th>ഈ മാസം</th><th>മുൻ മാസം</th><th>ആകെ</th><th>റിമാർക്സ്</th></tr></thead><tbody>${body}<tr><td colspan="3">ആകെ ഹാജർ</td>${tot}<td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="font-size:8px">പ്രവൃത്തി ദിവസം</td></tr><tr><td colspan="3">മുഅല്ലിമിൻ്റെ ഒപ്പ്</td>${sg}<td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="font-size:8px">ശരാശരി</td></tr></tbody><tfoot><tr><td colspan="${N}" style="text-align:left;border:none;padding-top:6px"><div style="margin-bottom:4px">മാസാരംഭത്തിൽ കുട്ടികൾ: <b>${op}</b> &nbsp;|&nbsp; പുതുതായി ചേർന്നവർ: <b>${nw}</b> &nbsp;|&nbsp; ഈ മാസം വിട്ടവർ: <b>${lf}</b> &nbsp;|&nbsp; മാസാവസാനത്തിൽ: <b>${op+nw-lf}</b></div><div style="display:none"><table style="width:100%"><tr><td></td><td>ഈ മാസം</td><td>മുൻ മാസം</td><td>ആകെ</td><td style="border:none;width:4px"></td><td>കുട്ടികളുടെ എണ്ണം</td><td></td></tr><tr><td>പ്രവൃത്തി ദിവസം</td><td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="border:none"></td><td>മാസാരംഭത്തിൽ</td><td>${op}</td></tr><tr><td>ആകെ ഹാജർ</td><td>${PM}</td><td>${PP}</td><td>${PT}</td><td style="border:none"></td><td>പുതിയതായി ചേർന്നവർ</td><td>${nw}</td></tr><tr><td>ശരാശരി ഹാജർ</td><td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="border:none"></td><td>ഈ മാസം വിട്ടവർ</td><td>${lf}</td></tr><tr><td colspan="4" style="border:none"></td><td style="border:none"></td><td>മാസാവസാനത്തിൽ</td><td>${op+nw-lf}</td></tr></table></div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:11px"><span>ക്ലാസ് മുഅല്ലിം: ................</span><span>സദർ മുഅല്ലിം: ................</span><span>മുഫത്തീശ്: ................</span></div></td></tr></tfoot></table>`;
 window._att=tbl;$('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<select onchange="sel.cls=this.value;attp()">${opts(db.classes,c)}</select></label></div>${rng('attp')}<div></div><p class="mu">മദ്രസയുടെ പേരും നമ്പറും ക്രമീകരണത്തിൽ നൽകുക.</p>${btns('_att','attendance-register')}<div class="scroll card">${tbl}</div>`}
 /* മുഅല്ലിം രജിസ്റ്റർ */
 const COURSES=['ഫൈനൽ','സെക്കൻഡറി','പ്രിലിമിനറി','ഹിസ്ബ്','ട്രെയിനിങ്','ITTC','ഹത്തുനസ്ഹ്','സമഗ്ര ട്രെയിനിങ്','ഇൻ സർവീസ്','പ്രത്യേക ബഹുമതി'];
 function svc(t){if(!t.joined)return'';const a=new Date(t.joined),b=t.stop?new Date(t.stop):new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;m=Math.max(m,0);return Math.floor(m/12)+' വർഷം '+(m%12)+' മാസം'}
 function mreg(){const t=window._et?db.teachers.find(x=>x.id==window._et):{},v=k=>t[k]||'';
-const H=['ക്രമ നമ്പർ','പേരും ഇനീഷ്യലും, വിലാസം','പിതാവിൻ്റെ പേര്','ജനന തീയതി','അടയാളം','രക്തഗ്രൂപ്പ്','ശമ്പളം','MSR നമ്പർ','ആകെ സർവീസ','നിയമന തീയതി, മതപരം, ഭൗതികം'];
-const H2=['സേവനം നിർത്തിയ തീയതി','CL അല്ലാത്ത ലീവ്','വിടാനുള്ള കാരണം','റിമാർക്സ്'];
-const rows=db.teachers.map((x,i)=>`<tr style="height:60px"><td>${i+1}</td><td>${x.name||''}</td><td>${x.father||''}</td><td>${x.dob||''}</td><td>${x.mark||''}</td><td>${x.blood||''}</td><td>${x.salary||''}</td><td>${x.msr||''}</td><td>${svc(x)}</td><td>${x.joined||''}<br>${x.rel||''}<br>${x.mat||''}</td>${COURSES.map((_,j)=>`<td>${(x.cr||[])[j]||''}</td>`).join('')}<td>${x.stop||''}</td><td>${x.leaves||''}</td><td>${x.why||''}</td><td>${x.rem||''}</td></tr>`).join('');
-const tbl=`${bh('SAMASTHA KERALA SUNNI VIDYABHYASA BOARD','MU-ALLIM ADMISSION REGISTER')}<p style="text-align:center;margin:4px 0">${db.madrasa?'മദ്രസ: '+db.madrasa:''}${db.mno?' · '+db.mno:''}</p><table style="width:100%;font-size:9px"><tr>${H.map((h,i)=>`<th rowspan="2">${h}<br>${i+1}</th>`).join('')}<th colspan="10">11. കോഴ്സുകൾ, സർട്ടിഫിക്കറ്റ് നമ്പർ</th>${H2.map((h,i)=>`<th rowspan="2">${h}<br>${12+i}</th>`).join('')}</tr><tr>${COURSES.map(c=>`<th>${c}</th>`).join('')}</tr>${rows}</table><p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
+const rotH=txt=>`<th rowspan="2" class="mu-th-rot"><div class="mu-rot-box"><span class="mu-rot">${txt}</span></div></th>`;
+const rotSubH=txt=>`<th class="mu-sub-rot"><div class="mu-rot-box mu-rot-sub"><span class="mu-rot mu-rot-c">${txt}</span></div></th>`;
+const rotD=(txt,extra='')=>`<td class="mu-td-rot${extra?' '+extra:''}"><div class="mu-rot-dbox"><span class="mu-rot-d">${txt||''}</span></div></td>`;
+const preCols=[
+  {h:'ക്രമ<br>നമ്പർ',n:'1',w:'3%'},
+  {h:'പേരും ഇനീഷ്യലും,<br>വിലാസം',n:'2',w:'12%'},
+  {h:'പിതാവിൻ്റെ<br>പേര്',n:'3',w:'5%'},
+  {h:'ജനന<br>തീയതി',n:'4',w:'4%'},
+  {h:'അടയാളം',n:'5',w:'4%'},
+  {h:'രക്തഗ്രൂപ്പ്',n:'6',w:'3.4%'},
+  {h:'ശമ്പളം',n:'7',w:'3.6%'},
+  {h:'MSR നമ്പർ /<br>ആകെ സർവീസ്',n:'8',w:'4.6%'},
+  {h:'നിയമന<br>തീയതി',n:'9',w:'4%'}
+];
+const postCols=[
+  {h:'സേവനം നിർത്തിയ<br>തീയതി',n:'12',w:'4%'},
+  {h:'CL അല്ലാത്ത<br>ലീവ്',n:'13',w:'3.8%'},
+  {h:'വിടാനുള്ള<br>കാരണം',n:'14',w:'4.4%'},
+  {h:'റിമാർക്സ്',n:'15',w:'4.4%'}
+];
+const colgroup=`<colgroup>`+
+  preCols.map(c=>`<col style="width:${c.w}">`).join('')+
+  `<col style="width:3%"><col style="width:3%">`+
+  COURSES.map(()=>`<col style="width:2.48%">`).join('')+
+  postCols.map(c=>`<col style="width:${c.w}">`).join('')+
+`</colgroup>`;
+const headRow1=
+  preCols.map(c=>rotH(`${c.h}<br><small>${c.n}</small>`)).join('')+
+  `<th colspan="2" class="mu-grp-th">10. വിദ്യാഭ്യാസ യോഗ്യത</th>`+
+  `<th colspan="${COURSES.length}" class="mu-grp-th">11. കോഴ്സുകൾ, സർട്ടിഫിക്കറ്റ് നമ്പർ</th>`+
+  postCols.map(c=>rotH(`${c.h}<br><small>${c.n}</small>`)).join('');
+const headRow2=
+  rotSubH('മതപരം')+
+  rotSubH('ഭൗതികം')+
+  COURSES.map(c=>rotSubH(c)).join('');
+const rowHtmlAt=i=>{
+  const x=db.teachers[i],msrSvc=[x.msr||'',svc(x)||''].filter(Boolean).join('<br>');
+  return`<tr class="mu-row">`+
+    `${rotD(i+1)}`+
+    `<td class="mu-td-name">${esc(x.name||'')}</td>`+
+    `${rotD(esc(x.father||''))}`+
+    `${rotD(D(x.dob))}`+
+    `${rotD(esc(x.mark||''))}`+
+    `${rotD(esc(x.blood||''))}`+
+    `${rotD(esc(x.salary||''))}`+
+    `${rotD(msrSvc)}`+
+    `${rotD(D(x.joined))}`+
+    `${rotD(esc(x.rel||''))}`+
+    `${rotD(esc(x.mat||''))}`+
+    `${COURSES.map((_,j)=>rotD(esc((x.cr||[])[j]||''))).join('')}`+
+    `${rotD(D(x.stop))}`+
+    `${rotD(esc(x.leaves||''))}`+
+    `${rotD(esc(x.why||''))}`+
+    `${rotD(esc(x.rem||''))}`+
+  `</tr>`;
+};
+const muStyle=`<style>`+
+".mu-reg-wrap{width:1056px;margin:0 auto;background:#fff;color:#000;font-family:'Noto Sans Malayalam',Arial,sans-serif;box-sizing:border-box}"+".mu-head{margin-bottom:4px}"+".mu-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8px;color:#000;background:#fff}"+".mu-tbl th,.mu-tbl td{border:1px solid #111!important;padding:0;text-align:center;vertical-align:middle;box-sizing:border-box;overflow:visible}"+".mu-tbl th.mu-grp-th{height:24px;padding:2px;font-size:8.5px;font-weight:700;background:#e9edeb!important;line-height:1.25}"+".mu-tbl th.mu-th-rot{height:116px;background:#eef1f0!important;position:relative}"+".mu-tbl th.mu-sub-rot{height:136px;background:#f4f6f5!important;position:relative}"+".mu-rot-box{position:absolute;left:50%;top:50%;width:110px;height:26px;margin-left:-55px;margin-top:-13px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center}"+".mu-rot-sub{width:130px;height:22px;margin-left:-65px;margin-top:-11px}"+".mu-rot{display:block;white-space:nowrap;font-size:7.6px;font-weight:700;line-height:1.15;color:#000;letter-spacing:0!important;font-feature-settings:'liga' 1,'kern' 1}"+".mu-rot-c{font-size:7.3px}"+".mu-tbl tr.mu-row{height:88px}"+".mu-tbl td.mu-td-rot{height:88px;position:relative}"+".mu-rot-dbox{position:absolute;left:50%;top:50%;width:84px;height:34px;margin-left:-42px;margin-top:-17px;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}"+".mu-rot-d{display:block;white-space:normal;word-break:break-word;font-size:7px;font-weight:600;line-height:1.15;color:#000;letter-spacing:0!important}"+".mu-tbl td.mu-td-name{text-align:left;padding:3px 4px;font-size:8.2px;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:break-word}"+".mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}"+".mu-foot{font-size:11px;margin-top:8px}"+"@media print{@page{size:A4 landscape;margin:6mm}.mu-reg-wrap{width:100%!important}.mu-tbl{width:100%!important;table-layout:fixed!important}.mu-tbl thead{display:table-header-group!important}.mu-tbl tr,.mu-foot{break-inside:avoid!important;page-break-inside:avoid!important}}"+`</style>`;
+const muThead=`<thead><tr>${headRow1}</tr><tr>${headRow2}</tr></thead>`;
+const muFoot=`<p class="mu-foot">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
+const muMainHead=(pi,tot)=>`<div class="mu-head">${bh('SAMASTHA KERALA SUNNI VIDYABHYASA BOARD','MU-ALLIM ADMISSION REGISTER')}<p style="text-align:center;margin:2px 0 4px;font-size:11px">${db.madrasa?'മദ്രസ: '+esc(db.madrasa):''}${db.mno?' · '+esc(db.mno):''}${tot>1?' · പേജ് '+(pi+1)+'/'+tot:''}</p></div>`;
+
+const muPages=[];
+if(!db.teachers.length){muPages.push([]);}
+else{
+  const probe=document.createElement('div');
+  probe.style.cssText='position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;width:1056px';
+  probe.innerHTML=muStyle+`<div class="mu-reg-wrap">${muMainHead(0,2)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${db.teachers.map((_,i)=>rowHtmlAt(i)).join('')}</tbody></table>${muFoot}</div>`;
+  document.body.appendChild(probe);
+  const headH=probe.querySelector('.mu-head').offsetHeight+6;
+  const theadH=probe.querySelector('thead').offsetHeight;
+  const footH=(probe.querySelector('.mu-foot').offsetHeight||20)+10;
+  const rowHeights=[...probe.querySelectorAll('tbody tr')].map(tr=>tr.offsetHeight||88);
+  probe.remove();
+  const USABLE_PAGE_H=705;
+  const availRowsH=Math.max(92,USABLE_PAGE_H-headH-theadH-footH);
+  let cur=[],used=0;
+  rowHeights.forEach((h,i)=>{
+    if(cur.length&&used+h>availRowsH){muPages.push(cur);cur=[];used=0;}
+    cur.push(i);used+=h;
+  });
+  if(cur.length)muPages.push(cur);
+}
+const tbl=muStyle+muPages.map((pg,pi)=>`<div class="mu-reg-wrap${pi<muPages.length-1?' pgx':''}"${pi<muPages.length-1?' style="page-break-after:always;break-after:page"':''}>${muMainHead(pi,muPages.length)}<table class="mu-tbl">${colgroup}${muThead}<tbody>${pg.map(rowHtmlAt).join('')}</tbody></table>${muFoot}</div>`).join('');
 window._mr=tbl;
-$('#pg').innerHTML=`<div class="card"><b>${t.id?'തിരുത്തുക':'പുതിയ മുഅല്ലിമിനെ ചേർക്കുക'}</b>${f('m_n','പേരും ഇനീഷ്യലും, പൂർണ്ണ വിലാസം','text',v('name'))}${f('m_f','പിതാവിൻ്റെ പേര്','text',v('father'))}<div class="g">${f('m_d','ജനന തീയതി','date',v('dob'))}${f('m_b','രക്തഗ്രൂപ്പ്','text',v('blood'))}</div>${f('m_k','തിരിച്ചറിയാനുള്ള അടയാളം','text',v('mark'))}<div class="g">${f('m_s','ശമ്പളം','number',v('salary'))}${f('m_m','MSR നമ്പർ','text',v('msr'))}</div>${f('m_j','മദ്രസയിലെ നിയമന തീയതി','date',v('joined'))}<div class="g">${f('m_r','വിദ്യാഭ്യാസ യോഗ്യത: മതപരം','text',v('rel'))}${f('m_t','ഭൗതികം','text',v('mat'))}</div><label>കോഴ്സ് സർട്ടിഫിക്കറ്റ് നമ്പർ (ഉള്ളത് മാത്രം)</label><div class="g">${COURSES.map((c,i)=>f('m_c'+i,c,'text',(t.cr||[])[i]||'')).join('')}</div>${f('m_x','സേവനം നിർത്തിയ തീയതി','date',v('stop'))}${f('m_l','CL അല്ലാത്ത മറ്റ് ലീവ്','text',v('leaves'))}${f('m_w','വിടാനുള്ള കാരണം','text',v('why'))}${f('m_e','റിമാർക്സ്','text',v('rem'))}<label>ഒപ്പ് (വിരൽ കൊണ്ട് വരയ്ക്കുക)</label><canvas id="sgc" width="400" height="140" style="width:100%;border:1px solid var(--bd);border-radius:12px;background:#fff;touch-action:none"></canvas><button class="sm" onclick="clrSig()">ഒപ്പ് മായ്ക്കുക</button><p><button class="pri" onclick="saveM()">സേവ് ചെയ്യുക</button> ${t.id?'<button onclick="window._et=null;mreg()">റദ്ദാക്കുക</button>':''}</p></div>
-<h2>മുഅല്ലിമുകൾ</h2>${db.teachers.map(x=>`<div class="row"><span>${x.name}<br><span class="mu">സർവീസ്: ${svc(x)||'-'}</span></span><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">തിരുത്തുക</button></div>`).join('')}
-${btns('_mr','muallim-register')}<div class="scroll card">${tbl.replace('style="width:100%;font-size:9px"','')}</div>`;initSig(t.sig)}
+$('#pg').innerHTML=`<div class="card"><b>${t.id?'തിരുത്തുക':'പുതിയ മുഅല്ലിമിനെ ചേർക്കുക'}</b>${f('m_n','പേരും ഇനീഷ്യലും, പൂർണ്ണ വിലാസം','text',v('name'))}${f('m_f','പിതാവിൻ്റെ പേര്','text',v('father'))}<div class="g">${f('m_d','ജനന തീയതി','date',v('dob'))}${f('m_b','രക്തഗ്രൂപ്പ്','text',v('blood'))}</div>${f('m_k','തിരിച്ചറിയാനുള്ള അടയാളം','text',v('mark'))}<div class="g">${f('m_s','ശമ്പളം','number',v('salary'))}${f('m_m','MSR നമ്പർ','text',v('msr'))}</div>${f('m_j','മദ്രസയിലെ നിയമന തീയതി','date',v('joined'))}<div class="g">${f('m_r','വിദ്യാഭ്യാസ യോഗ്യത: മതപരം','text',v('rel'))}${f('m_t','ഭൗതികം','text',v('mat'))}</div><label>കോഴ്സ് സർട്ടിഫിക്കറ്റ് നമ്പർ (ഉള്ളത് മാത്രം)</label><div class="g">${COURSES.map((c,i)=>f('m_c'+i,c,'text',(t.cr||[])[i]||'')).join('')}</div>${f('m_x','സേവനം നിർത്തിയ തീയതി','date',v('stop'))}${f('m_l','CL അല്ലാത്ത മറ്റ് ലീവ്','text',v('leaves'))}${f('m_w','വിടാനുള്ള കാരണം','text',v('why'))}${f('m_e','റിമാർക്സ്','text',v('rem'))}<label>ഒപ്പ് (വിരൽ കൊണ്ട് വരയ്ക്കുക)</label><canvas id="sgc" width="400" height="140" style="width:100%;border:1px solid var(--bd);border-radius:12px;background:#fff;touch-action:none"></canvas><button class="sm" onclick="clrSig()">ഒപ്പ് മായ്ക്കുക</button><p><button class="pri" onclick="saveM()">സേവ് ചെയ്യുക</button> ${t.id?'<button onclick="window._et=null;mreg()">റദ്ദാക്കുക</button>':''}</p></div>`+
+`<h2>മുഅല്ലിമുകൾ</h2>${db.teachers.map(x=>`<div class="row"><span>${esc(x.name)}<br><span class="mu">സർവീസ്: ${svc(x)||'-'}</span></span><button class="sm" onclick="window._et='${x.id}';mreg();scrollTo(0,0)">തിരുത്തുക</button></div>`).join('')}`+
+`${btns('_mr','muallim-register')}<div class="scroll card">${tbl}</div>`;initSig(t.sig)}
 function saveM(){if(!val('m_n'))return alert('പേര് നൽകുക');const o=window._et?db.teachers.find(x=>x.id==window._et):{id:'t'+Date.now()};
 Object.assign(o,{name:val('m_n'),father:val('m_f'),dob:val('m_d'),blood:val('m_b'),mark:val('m_k'),salary:val('m_s'),msr:val('m_m'),joined:val('m_j'),rel:val('m_r'),mat:val('m_t'),cr:COURSES.map((_,i)=>val('m_c'+i)),stop:val('m_x'),leaves:val('m_l'),why:val('m_w'),rem:val('m_e'),sig:sigData});
 if(!window._et)db.teachers.push(o);window._et=null;save();mreg()}
@@ -369,7 +454,7 @@ const sigClr=id=>{const o=SGP[id];if(!o)return;o.x.clearRect(0,0,300,100);o.dirt
 const sigGet=id=>{const o=SGP[id];return o&&o.dirty?o.c.toDataURL('image/png'):''};
 async function pdfMake(html,filename,por,asData){const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-30000px;top:0';
 const box=document.createElement('div');box.style.cssText='width:'+(por?760:1090)+'px;background:#fff;color:#000;padding:6px';box.innerHTML=html;wrap.appendChild(box);document.body.appendChild(wrap);
-box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';t.style.fontSize='9px'});
+box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';if(!t.classList.contains('mu-tbl'))t.style.fontSize='9px'});
 try{await new Promise(r=>setTimeout(r,400));
 const w=html2pdf().set({margin:5,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
 if(asData)return await w.outputPdf('datauristring');await w.save();return true}finally{wrap.remove()}}
