@@ -364,19 +364,18 @@ const cell=(t,d,s)=>{if(sun(d))return'<td class="msig-sun" style="background:#dd
 const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});
 if(!done)return'<td class="msig-td"></td>';
 const nm=esc(t.name||'');
-return`<td class="msig-td"><div class="msig-rot-wrap">${t.sig?`<img class="msig-img" src="${t.sig}" alt="">`:`<div class="msig-nm">${nm}</div>`}</div></td>`};
+return`<td class="msig-td">${t.sig?`<span class="msig-rot-wrap"><img class="msig-img" src="${t.sig}" alt=""></span>`:`<div class="msig-nm">${nm}</div>`}</td>`};
 const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);
-const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" style="text-align:left">${esc(t.name)}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
+const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" class="msig-name-col">${esc(t.name)}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
 const tbl=`<style>
-.msig-td{height:48px!important;padding:1px!important;vertical-align:middle!important;text-align:center!important}
+.msig-name-col{text-align:left!important;padding:2px 4px!important;white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+.msig-td{height:48px!important;padding:1px!important;vertical-align:middle!important;text-align:center!important;overflow:hidden!important}
 .msig-sun{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.msig-rot-wrap{width:100%;height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.msig-img{max-width:44px;max-height:22px;width:auto;height:auto;object-fit:contain;transform:rotate(-90deg)!important;transform-origin:center center!important;display:block}
-.msig-nm{width:44px;max-height:22px;font-size:6.5px!important;font-weight:700!important;line-height:1.05!important;text-align:center!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;overflow:hidden!important;color:#000!important;transform:rotate(-90deg)!important;transform-origin:center center!important;flex-shrink:0}
-@media print{.msig-td{height:48px!important}.msig-rot-wrap{height:46px!important}}
-</style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
-window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് അല്ലെങ്കിൽ പേര് 90° ചെരിഞ്ഞ് കള്ളിയിൽ ഒതുങ്ങി വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
-/* ക്രമീകരണം */
+.msig-rot-wrap{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-90deg);transform-origin:center center;max-width:44px;max-height:26px}
+.msig-img{max-width:24px;max-height:44px;width:auto;height:auto;object-fit:contain;display:block}
+.msig-nm{display:block;width:100%;max-height:46px;font-size:6px!important;font-weight:700!important;line-height:1.05!important;text-align:center!important;white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere!important;overflow:hidden!important;color:#000!important}
+</style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:6px 0"><span>മദ്രസ: ${db.madrasa||''} (${db.mno||''})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt msig-tbl" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:15%">${days.map(()=>'<col style="width:'+(81.5/n).toFixed(2)+'%">').join('')}</colgroup><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>${rows}</table>${tdays(ms,me)}<p style="font-size:11px">സദർ മുഅല്ലിം: ........... മുഫത്തിഷ്: ...........</p>`;
+window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് 90° തിരിഞ്ഞും, ഒപ്പില്ലെങ്കിൽ പേര് കള്ളിയിൽ ഒതുങ്ങി മുറിച്ചും വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 function set(){$('#pg').innerHTML=`<div class="card"><b>മദ്രസ</b>${f('m_name','മദ്രസയുടെ പേര്','text',db.madrasa)}${f('m_no','മദ്രസയുടെ രജിസ്റ്റർ നമ്പർ','text',db.mno||'')}${f('m_next','അടുത്ത പ്രവേശന നമ്പർ','number',db.next)}<p><button onclick="db.madrasa=val('m_name');db.mno=val('m_no');db.next=+val('m_next');save();alert('സേവ് ചെയ്തു')">സേവ്</button></p></div>
 <div class="card"><b>ക്ലാസുകൾ</b>${db.classes.map(c=>`<div class="row"><span>${c.name} · സെക്ഷൻ ${c.sess} · ${db.teachers.find(t=>t.id==c.teacher)?.name||'-'}</span><button class="sm" onclick="delC('${c.id}')">നീക്കുക</button></div>`).join('')}
 ${f('c_name','പുതിയ ക്ലാസിൻ്റെ പേര്')}<div class="g"><label>സെക്ഷൻ<select id="c_s"><option>1</option><option>2</option></select></label><label>ക്ലാസ് അധ്യാപകൻ<select id="c_t">${opts(db.teachers)}</select></label></div><button onclick="addC()">ക്ലാസ് ചേർക്കുക</button></div>
@@ -469,9 +468,11 @@ const sigClr=id=>{const o=SGP[id];if(!o)return;o.x.clearRect(0,0,300,100);o.dirt
 const sigGet=id=>{const o=SGP[id];return o&&o.dirty?o.c.toDataURL('image/png'):''};
 async function pdfMake(html,filename,por,asData){const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-30000px;top:0';
 const box=document.createElement('div');box.style.cssText='width:'+(por?760:1090)+'px;background:#fff;color:#000;padding:6px';box.innerHTML=html;wrap.appendChild(box);document.body.appendChild(wrap);
-box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';if(!t.classList.contains('mu-tbl'))t.style.fontSize='9px'});
+box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';if(!t.classList.contains('mu-tbl')&&!t.classList.contains('msig-tbl'))t.style.fontSize='9px'});
+box.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='inline-flex'});
+box.querySelectorAll('.msig-nm').forEach(el=>{el.style.fontSize='6px';el.style.wordBreak='break-all';el.style.overflowWrap='anywhere';el.style.overflow='hidden'});
 try{await new Promise(r=>setTimeout(r,400));
-const w=html2pdf().set({margin:5,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
+const w=html2pdf().set({margin:5,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,onclone:doc=>{doc.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center'})}},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
 if(asData)return await w.outputPdf('datauristring');await w.save();return true}finally{wrap.remove()}}
 function appHtml(a,o){o=o||{};const e=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),D=d=>d?String(d).split('-').reverse().join('-'):'',ref=a.id?String(a.id).slice(-6):'';
 const r=(n,l,v)=>`<tr><td style="width:6%">${n}</td><td style="width:38%;font-weight:600">${l}</td><td>${e(v)||'&nbsp;'}</td></tr>`;
