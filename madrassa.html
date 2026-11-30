@@ -472,7 +472,15 @@ c.addEventListener('pointermove',e=>{if(!o.down)return;e.preventDefault();const[
 ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,()=>{o.down=false}))}
 const sigClr=id=>{const o=SGP[id];if(!o)return;o.x.clearRect(0,0,300,100);o.dirty=false};
 const sigGet=id=>{const o=SGP[id];return o&&o.dirty?o.c.toDataURL('image/png'):''};
-async function pdfMake
+async function pdfMake(html,filename,por,asData){const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-30000px;top:0';
+const box=document.createElement('div');box.style.cssText='width:'+(por?740:970)+'px;background:#fff;color:#000;padding:3px;box-sizing:border-box';box.innerHTML=html;wrap.appendChild(box);document.body.appendChild(wrap);
+box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';if(!t.classList.contains('mu-tbl')&&!t.classList.contains('msig-tbl'))t.style.fontSize='9px'});
+box.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='inline-flex';el.style.margin='0 auto'});
+box.querySelectorAll('.msig-nm').forEach(el=>{el.style.fontSize='5.6px';el.style.wordBreak='break-word';el.style.overflowWrap='anywhere';el.style.overflow='hidden'});
+box.querySelectorAll('.msig-line').forEach(el=>{el.style.display='block';el.style.wordBreak='break-word';el.style.overflowWrap='anywhere'});
+try{await new Promise(r=>setTimeout(r,400));
+const w=html2pdf().set({margin:3,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,onclone:doc=>{doc.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.margin='0 auto'})}},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
+if(asData)return await w.outputPdf('datauristring');await w.save();return true}finally{wrap.remove()}}
 function appHtml(a,o){o=o||{};const e=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),D=d=>d?String(d).split('-').reverse().join('-'):'',ref=a.id?String(a.id).slice(-6):'';
 const r=(n,l,v)=>`<tr><td style="width:6%">${n}</td><td style="width:38%;font-weight:600">${l}</td><td>${e(v)||'&nbsp;'}</td></tr>`;
 return`<style>@page{size:A4 portrait;margin:8mm}.apx{font-size:12px;line-height:1.5;color:#000;background:#fff}.apx table{width:100%;border-collapse:collapse}.apx td{border:1px solid #444;padding:6px;text-align:left}</style><div class="apx">
