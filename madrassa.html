@@ -364,22 +364,23 @@ const fmtLines=str=>{const raw=(str||'').trim();if(!raw)return'';const parts=raw
 const cell=(t,d,s)=>{if(sun(d))return'<td class="msig-sun" style="background:#ddd!important"></td>';
 const done=db.classes.some(c=>{const a=db.att[c.id+'|'+d];return c.sess==s&&a&&a.by==t.id&&!a.holiday});
 if(!done)return'<td class="msig-td"></td>';
-return`<td class="msig-td">${t.sig?`<img class="msig-img" src="${t.sig}" alt="">`:`<div class="msig-nm">${fmtLines(t.name||'')}</div>`}</td>`};
+return`<td class="msig-td">${t.sig?`<span class="msig-rot-wrap"><img class="msig-img" src="${t.sig}" alt=""></span>`:`<div class="msig-nm">${fmtLines(t.name||'')}</div>`}</td>`};
 const sigTeachers=db.teachers.filter(t=>!t.stop||t.stop>=ms);
 const rows=sigTeachers.map((t,i)=>[1,2].map(s=>`<tr>${s==1?`<td rowspan="2">${i+1}</td><td rowspan="2" class="msig-name-col">${fmtLines(t.name||'')}</td>`:''}${days.map(d=>cell(t,d,s)).join('')}</tr>`).join('')).join('');
-const dayW=(85/n).toFixed(2);
+const dayW=(84.5/n).toFixed(2);
 const tbl=`<style>
 .msig-tbl{width:100%!important;table-layout:fixed!important;border-collapse:collapse}
 .msig-tbl th,.msig-tbl td{padding:1px!important;font-size:8px}
-.msig-name-col{text-align:left!important;padding:2px 3px!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;line-height:1.15!important;font-size:7.5px!important}
+.msig-name-col{text-align:left!important;padding:3px 4px!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;line-height:1.25!important;font-size:9px!important}
 .msig-line{display:block;word-break:break-word;overflow-wrap:anywhere}
-.msig-td{height:56px!important;padding:1px!important;vertical-align:middle!important;text-align:center!important;overflow:visible!important}
+.msig-td{height:60px!important;padding:0!important;vertical-align:middle!important;text-align:center!important;overflow:hidden!important;position:relative}
 .msig-sun{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.msig-img{max-width:48px;max-height:24px;width:auto;height:auto;object-fit:contain;display:inline-block;margin:0 auto;transform:rotate(-90deg);transform-origin:center center}
-.msig-nm{display:block;width:100%;max-height:54px;font-size:6px!important;font-weight:700!important;line-height:1.08!important;text-align:center!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;overflow:hidden!important;color:#000!important}
+.msig-rot-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.msig-img{max-width:52px;max-height:28px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;transform:rotate(-90deg);transform-origin:center center}
+.msig-nm{display:block;width:100%;max-height:56px;font-size:6px!important;font-weight:700!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;overflow:hidden!important;color:#000!important}
 .msig-nm .msig-line{display:block}
 .msig-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;font-weight:600}
-</style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:4px 0;font-size:11px"><span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt msig-tbl"><colgroup><col style="width:3%"><col style="width:12%">${days.map(()=>`<col style="width:${dayW}%">`).join('')}</colgroup><thead><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="msig-foot"><span>സദർ മുഅല്ലിം: ..................................................</span><span>മുഫത്തിഷ്: ..................................................</span></div>`;
+</style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:4px 0;font-size:11px"><span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt msig-tbl"><colgroup><col style="width:3%"><col style="width:12.5%">${days.map(()=>`<col style="width:${dayW}%">`).join('')}</colgroup><thead><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="msig-foot"><span>സദർ മുഅല്ലിം: ..................................................</span><span>മുഫത്തിഷ്: ..................................................</span></div>`;
 window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് 90° തിരിഞ്ഞും, ഒപ്പില്ലെങ്കിൽ പേര് കള്ളിയിൽ ഒതുങ്ങിയും വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 function set(){$('#pg').innerHTML=`<div class="card"><b>മദ്രസ</b>${f('m_name','മദ്രസയുടെ പേര്','text',db.madrasa)}${f('m_no','മദ്രസയുടെ രജിസ്റ്റർ നമ്പർ','text',db.mno||'')}${f('m_next','അടുത്ത പ്രവേശന നമ്പർ','number',db.next)}<p><button onclick="db.madrasa=val('m_name');db.mno=val('m_no');db.next=+val('m_next');save();alert('സേവ് ചെയ്തു')">സേവ്</button></p></div>
 <div class="card"><b>ക്ലാസുകൾ</b>${db.classes.map(c=>`<div class="row"><span>${c.name} · സെക്ഷൻ ${c.sess} · ${db.teachers.find(t=>t.id==c.teacher)?.name||'-'}</span><button class="sm" onclick="delC('${c.id}')">നീക്കുക</button></div>`).join('')}
@@ -474,11 +475,13 @@ const sigGet=id=>{const o=SGP[id];return o&&o.dirty?o.c.toDataURL('image/png'):'
 async function pdfMake(html,filename,por,asData){const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-30000px;top:0';
 const box=document.createElement('div');box.style.cssText='width:'+(por?760:1065)+'px;background:#fff;color:#000;padding:4px;box-sizing:border-box';box.innerHTML=html;wrap.appendChild(box);document.body.appendChild(wrap);
 box.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.tableLayout='fixed';if(!t.classList.contains('mu-tbl')&&!t.classList.contains('msig-tbl'))t.style.fontSize='9px'});
-box.querySelectorAll('.msig-img').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='inline-block';el.style.margin='0 auto'});
+box.querySelectorAll('.msig-name-col').forEach(el=>{el.style.fontSize='9px';el.style.lineHeight='1.25'});
+box.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='center';el.style.width='100%';el.style.height='100%'});
+box.querySelectorAll('.msig-img').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='block';el.style.margin='0 auto'});
 box.querySelectorAll('.msig-nm').forEach(el=>{el.style.fontSize='6px';el.style.wordBreak='break-word';el.style.overflowWrap='anywhere';el.style.overflow='hidden'});
 box.querySelectorAll('.msig-line').forEach(el=>{el.style.display='block';el.style.wordBreak='break-word';el.style.overflowWrap='anywhere'});
 try{await new Promise(r=>setTimeout(r,400));
-const w=html2pdf().set({margin:4,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,onclone:doc=>{doc.querySelectorAll('.msig-img').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='inline-block';el.style.margin='0 auto'})}},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
+const w=html2pdf().set({margin:4,filename,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,onclone:doc=>{doc.querySelectorAll('.msig-rot-wrap').forEach(el=>{el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='center';el.style.width='100%';el.style.height='100%'});doc.querySelectorAll('.msig-img').forEach(el=>{el.style.transform='rotate(-90deg)';el.style.transformOrigin='center center';el.style.display='block';el.style.margin='0 auto'})}},jsPDF:{unit:'mm',format:'a4',orientation:por?'portrait':'landscape'},pagebreak:{mode:['css','legacy'],after:'.pgx'}}).from(box);
 if(asData)return await w.outputPdf('datauristring');await w.save();return true}finally{wrap.remove()}}
 function appHtml(a,o){o=o||{};const e=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),D=d=>d?String(d).split('-').reverse().join('-'):'',ref=a.id?String(a.id).slice(-6):'';
 const r=(n,l,v)=>`<tr><td style="width:6%">${n}</td><td style="width:38%;font-weight:600">${l}</td><td>${e(v)||'&nbsp;'}</td></tr>`;
