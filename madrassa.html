@@ -259,6 +259,104 @@ const tbl=`<style>
 @media print{.att-sig-td{height:44px!important;overflow:hidden!important}}
 </style><table class="regt" style="width:100%"><colgroup><col style="width:3.5%"><col style="width:4.5%"><col style="width:14%">${days.map(()=>'<col style="width:'+(60/n).toFixed(2)+'%">').join('')}<col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:6%"></colgroup><thead><tr><td colspan="${N}" style="text-align:center;border:none"><b style="font-size:15px">ISLAMIC EDUCATIONAL BOARD</b><br>സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ്<br><b>STUDENTS' ATTENDANCE REGISTER</b><div style="display:flex;justify-content:space-between;margin-top:6px"><span>മദ്രസ: ${db.madrasa||'.........'}</span><span>നമ്പർ: ${db.mno||'.........'}</span><span>ക്ലാസ്: ${cls(c).name}</span><span>${cls(c).sess=='1'?'സെക്ഷൻ 1':'സെക്ഷൻ 2'}</span><span>മാസം: ${lbl(ms,me)}</span><span>വർഷം: ${y}</span></div></td></tr><tr><th>ക്രമ<br>നമ്പർ</th><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}<th>ഈ മാസം</th><th>മുൻ മാസം</th><th>ആകെ</th><th>റിമാർക്സ്</th></tr></thead><tbody>${body}<tr><td colspan="3">ആകെ ഹാജർ</td>${tot}<td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="font-size:8px">പ്രവൃത്തി ദിവസം</td></tr><tr><td colspan="3">മുഅല്ലിമിൻ്റെ ഒപ്പ്</td>${sg}<td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="font-size:8px">ശരാശരി</td></tr></tbody><tfoot><tr><td colspan="${N}" style="text-align:left;border:none;padding-top:6px"><div style="margin-bottom:4px">മാസാരംഭത്തിൽ കുട്ടികൾ: <b>${op}</b> &nbsp;|&nbsp; പുതുതായി ചേർന്നവർ: <b>${nw}</b> &nbsp;|&nbsp; ഈ മാസം വിട്ടവർ: <b>${lf}</b> &nbsp;|&nbsp; മാസാവസാനത്തിൽ: <b>${op+nw-lf}</b></div><div style="display:none"><table style="width:100%"><tr><td></td><td>ഈ മാസം</td><td>മുൻ മാസം</td><td>ആകെ</td><td style="border:none;width:4px"></td><td>കുട്ടികളുടെ എണ്ണം</td><td></td></tr><tr><td>പ്രവൃത്തി ദിവസം</td><td>${wM}</td><td>${wP}</td><td>${wT}</td><td style="border:none"></td><td>മാസാരംഭത്തിൽ</td><td>${op}</td></tr><tr><td>ആകെ ഹാജർ</td><td>${PM}</td><td>${PP}</td><td>${PT}</td><td style="border:none"></td><td>പുതിയതായി ചേർന്നവർ</td><td>${nw}</td></tr><tr><td>ശരാശരി ഹാജർ</td><td>${avg(PM,wM)}</td><td>${avg(PP,wP)}</td><td>${avg(PT,wT)}</td><td style="border:none"></td><td>ഈ മാസം വിട്ടവർ</td><td>${lf}</td></tr><tr><td colspan="4" style="border:none"></td><td style="border:none"></td><td>മാസാവസാനത്തിൽ</td><td>${op+nw-lf}</td></tr></table></div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:11px"><span>ക്ലാസ് മുഅല്ലിം: ................</span><span>സദർ മുഅല്ലിം: ................</span><span>മുഫത്തീശ്: ................</span></div></td></tr></tfoot></table>`;
 window._att=tbl;$('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<select onchange="sel.cls=this.value;attp()">${opts(db.classes,c)}</select></label></div>${rng('attp')}<div></div><p class="mu">മദ്രസയുടെ പേരും നമ്പറും ക്രമീകരണത്തിൽ നൽകുക.</p>${btns('_att','attendance-register')}<div class="scroll card">${tbl}</div>`}
+  function mrk(){
+  const c=sel.cls||(db.classes[0]&&db.classes[0].id)||'';
+  const y=(sel.from||'2026-01-01').slice(0,4);
+  if(!c){$('#pg').innerHTML='<p class="warn">ക്ലാസ് തിരഞ്ഞെടുക്കുക.</p>';return}
+  const clsObj=cls(c)||{name:c,sess:''};
+  const st=db.students.filter(s=>s.classId==c||clsOn(s,sel.from||'2026-06-01')==c).sort((a,b)=>(a.no||0)-(b.no||0));
+  const subs=(db.subjects&&db.subjects.length)?db.subjects:(typeof COURSES!=='undefined'?COURSES.slice(0,5):['സബ്ജക്ട് 1','സബ്ജക്ട് 2','സബ്ജക്ട് 3','സബ്ജക്ട് 4']);
+  const getM=(sid,sub,k)=>{
+    const m=(db.marks&&db.marks[c]&&db.marks[c][sid]&&db.marks[c][sid][sub])||{};
+    return m[k]??'';
+  };
+  const gradeOf=pct=>{
+    if(pct===''||isNaN(pct))return'';
+    if(pct>=90)return'A+';if(pct>=80)return'A';if(pct>=70)return'B+';
+    if(pct>=60)return'B';if(pct>=50)return'C+';if(pct>=40)return'C';if(pct>=33)return'D';return'E';
+  };
+  const rows=st.map((s,i)=>{
+    let grand=0,maxTot=0;
+    const subCells=subs.map(sub=>{
+      const ann=Number(getM(s.id||s.no,sub,'ann')||0);
+      const ass=Number(getM(s.id||s.no,sub,'ass')||0);
+      const hasAny=getM(s.id||s.no,sub,'ann')!==''||getM(s.id||s.no,sub,'ass')!=='';
+      const tot=hasAny?(ann+ass):'';
+      if(hasAny){grand+=Number(tot);maxTot+=100;}
+      const gr=hasAny?gradeOf(Number(tot)):'';
+      return`<td>${hasAny?ann:''}</td><td>${hasAny?ass:''}</td><td><b>${tot}</b></td><td>${gr}</td>`;
+    }).join('');
+    const overallGr=maxTot?gradeOf((grand/maxTot)*100):'';
+    const wd=getM(s.id||s.no,'_meta','wd')||'';
+    const rem=getM(s.id||s.no,'_meta','rem')||'';
+    return`<tr>
+      <td>${i+1}</td>
+      <td>${s.no||''}</td>
+      <td class="mrk-nm">${esc(s.name||'')}</td>
+      ${subCells}
+      <td><b>${maxTot?grand:''}</b></td>
+      <td><b>${overallGr}</b></td>
+      <td>${wd}</td>
+      <td>${esc(rem)}</td>
+    </tr>`;
+  }).join('');
+  const subCols=subs.length*4;
+  const tbl=`<style>
+  .mrk-wrap{font-family:inherit;color:#000;background:#fff}
+  .mrk-hd{text-align:center;margin-bottom:4px;line-height:1.2}
+  .mrk-hd b{font-size:12px}
+  .mrk-subhd{display:flex;justify-content:space-between;font-size:9.5px;font-weight:600;margin:3px 0 4px}
+  .mrk-tbl{width:100%!important;table-layout:fixed!important;border-collapse:collapse;font-size:7.5px!important}
+  .mrk-tbl th,.mrk-tbl td{border:1px solid #333!important;padding:1.5px 2px!important;text-align:center!important;vertical-align:middle!important;line-height:1.12!important;word-break:break-word;overflow-wrap:anywhere}
+  .mrk-tbl th{font-weight:700;background:#fff!important}
+  .mrk-nm{text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:8px!important;font-weight:600}
+  .mrk-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:600}
+  @media print{@page{size:A4 landscape;margin:4mm}.mrk-tbl{font-size:7px!important}}
+  </style>
+  <div class="mrk-wrap">
+    <div class="mrk-hd"><b>ISLAMIC EDUCATIONAL BOARD</b><br><span style="font-size:9px">സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ് — <b>MARK REGISTER</b></span></div>
+    <div class="mrk-subhd">
+      <span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span>
+      <span>ക്ലാസ്: ${esc(clsObj.name||'')} ${clsObj.sess?`(${esc(clsObj.sess)})`:''}</span>
+      <span>വർഷം: ${esc(y)}</span>
+    </div>
+    <table class="mrk-tbl">
+      <colgroup>
+        <col style="width:2.6%">
+        <col style="width:3.2%">
+        <col style="width:12%">
+        ${subs.map(()=>'<col style="width:'+(64/subCols).toFixed(2)+'%"><col style="width:'+(64/subCols).toFixed(2)+'%"><col style="width:'+(64/subCols).toFixed(2)+'%"><col style="width:'+(64/subCols).toFixed(2)+'%">').join('')}
+        <col style="width:4.2%">
+        <col style="width:3.4%">
+        <col style="width:4.2%">
+        <col style="width:6.6%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">ക്രമം</th>
+          <th rowspan="2">നമ്പർ</th>
+          <th rowspan="2">പേര്</th>
+          ${subs.map(sub=>`<th colspan="4">${esc(sub)}</th>`).join('')}
+          <th rowspan="2">ആകെ</th>
+          <th rowspan="2">ഗ്രേഡ്</th>
+          <th rowspan="2">പ്ര.ദിനം</th>
+          <th rowspan="2">റിമാർക്സ്</th>
+        </tr>
+        <tr>
+          ${subs.map(()=>'<th>പരീക്ഷ</th><th>അസൈൻ.</th><th>ടോട്ടൽ</th><th>ഗ്രേഡ്</th>').join('')}
+        </tr>
+      </thead>
+      <tbody>${rows||'<tr><td colspan="'+(7+subCols)+'">വിവരങ്ങൾ ലഭ്യമല്ല</td></tr>'}</tbody>
+    </table>
+    <div class="mrk-foot">
+      <span>ക്ലാസ് മുഅല്ലിം: ..............................</span>
+      <span>സദർ മുഅല്ലിം: ..............................</span>
+      <span>മുഫത്തിഷ്: ..............................</span>
+    </div>
+  </div>`;
+  window._mrk=tbl;
+  $('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<select onchange="sel.cls=this.value;mrk()">${opts(db.classes,c)}</select></label></div><p class="mu">ഒറ്റ A4 ലാൻഡ്സ്കേപ്പ് പേജിൽ ഒതുങ്ങുന്ന മാർക്ക് രജിസ്റ്റർ പ്രിവ്യൂവും PDF-ഉം.</p>${btns('_mrk','mark-register')}<div class="scroll card">${tbl}</div>`;
+}
 /* മുഅല്ലിം രജിസ്റ്റർ */
 const COURSES=['ഫൈനൽ','സെക്കൻഡറി','പ്രിലിമിനറി','ഹിസ്ബ്','ട്രെയിനിങ്','ITTC','ഹത്തുനസ്ഹ്','സമഗ്ര ട്രെയിനിങ്','ഇൻ സർവീസ്','പ്രത്യേക ബഹുമതി'];
 function svc(t){if(!t.joined)return'';const a=new Date(t.joined),b=t.stop?new Date(t.stop):new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;m=Math.max(m,0);return Math.floor(m/12)+' വർഷം '+(m%12)+' മാസം'}
